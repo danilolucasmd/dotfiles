@@ -1799,6 +1799,11 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
 - <kbd>y</kbd> in yazi also puts the yanked files on the system clipboard as
   files (`yazi/.config/yazi/copy-files.sh`), so <kbd>Ctrl</kbd>+<kbd>V</kbd> in a
   browser attaches them: a photo or document straight into WhatsApp.
+- Drives in yazi: <kbd>M</kbd> opens the mount manager (`mount.yazi`, pinned in
+  `yazi/.config/yazi/package.toml`) to mount, unmount or eject a USB stick or
+  SD card, <kbd>g</kbd> <kbd>m</kbd> goes to the mounted drives and
+  <kbd>g</kbd> <kbd>p</kbd> to phones and network shares mounted through gvfs.
+  The plugin itself is fetched by `ya pkg install` and not committed
 - Video opens in mpv everywhere: `install.sh` makes it the xdg handler for
   every `video/*` type its desktop file claims, which covers Nautilus, and
   yazi's `play` opener calls it directly so a multi-file selection becomes a

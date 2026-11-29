@@ -12,3 +12,6 @@ __pycache__/
 # Claude Code session checkpoints written into the repo root. Was only in
 # .git/info/exclude, which is local to one clone and does not travel.
 /.claude/RESUME.md
+
+# yazi plugins are fetched by `ya pkg install` from package.toml, which pins them
+yazi/.config/yazi/plugins/

@@ -1362,6 +1362,11 @@ stow --no-folding --ignore='^dconf\.ini$' nautilus
 # it is deliberately not sudo.
 try "nautilus/GTK preferences" dconf load / < "$DOTFILES/nautilus/dconf.ini"
 
+# yazi plugins are not in the repo: package.toml pins each one by commit and
+# hash, and `ya pkg install` fetches exactly that into the stowed plugins/
+# directory, which .gitignore keeps out of git. A network step, so wrapped.
+try "yazi plugins" ya pkg install
+
 # panels carries the desktop entries that put every quickshell panel in the
 # launcher by name. --no-folding so that ~/.local/share/applications stays a real
 # directory -- webapps/generate.sh writes the web-app launchers in there,

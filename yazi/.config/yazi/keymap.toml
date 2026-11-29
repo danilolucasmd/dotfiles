@@ -7,4 +7,15 @@
 [mgr]
 prepend_keymap = [
 	{ on = "y", run = [ "yank", "shell -- ~/.config/yazi/copy-files.sh %s" ], desc = "Yank, and copy the files to the clipboard" },
+	# Drives, the part of Nautilus's sidebar yazi has no place for. mount.yazi
+	# (pinned in package.toml) lists every disk through lsblk and mounts, unmounts
+	# and ejects through udisksctl, so no root and no fstab entry is involved.
+	{ on = "M", run = "plugin mount", desc = "Mount, unmount or eject a drive" },
+	# Where those mounts land: udisks puts removable drives under /run/media/$USER
+	# and gvfs puts phones (MTP) under $XDG_RUNTIME_DIR/gvfs. Both paths carry the
+	# user, which a plain `cd` cannot expand, so the shell resolves it and hands
+	# the result back with `ya emit`. A phone shows up in gvfs only once something
+	# has mounted it: Nautilus, or `gio mount -li` then `gio mount mtp://...`.
+	{ on = [ "g", "m" ], run = 'shell -- ya emit cd "/run/media/$USER"', desc = "Go to mounted drives" },
+	{ on = [ "g", "p" ], run = 'shell -- ya emit cd "$XDG_RUNTIME_DIR/gvfs"', desc = "Go to phones and network mounts (gvfs)" },
 ]
