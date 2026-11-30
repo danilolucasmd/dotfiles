@@ -430,6 +430,14 @@ if ! command -v yay >/dev/null 2>&1; then
   try "yay" install_yay
 fi
 
+# yay keeps every AUR build directory under ~/.cache/yay forever by default,
+# sources and built packages both; it had reached 27G when this was added.
+# cleanAfter removes each one once its install succeeds. --save writes it to
+# ~/.config/yay/config.json, which is tool-managed and so not stowed here.
+if command -v yay >/dev/null 2>&1; then
+  try "yay cleanAfter" yay --save --cleanafter
+fi
+
 ############################################################
 # AUR SIGNING KEYS                                         #
 ############################################################
@@ -637,6 +645,12 @@ pac \
   zathura-pdf-mupdf \
   rclone \
   steam
+
+# The package cache otherwise keeps every version pacman ever downloaded; it had
+# reached 23G when this was added. paccache.timer (pacman-contrib) runs weekly
+# and keeps the last three versions of each package, which is still enough to
+# downgrade out of a bad update.
+sudo systemctl enable paccache.timer
 
 ############################################################
 # BTRFS SNAPSHOTS                                          #
