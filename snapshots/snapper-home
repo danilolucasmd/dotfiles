@@ -23,6 +23,13 @@ QGROUP=""
 SPACE_LIMIT="0.5"
 
 # fraction or absolute size of the filesystems space that should be free
+#
+# Only takes effect because the limits below are ranges. Snapper's cleanup
+# deletes down to the max unconditionally, then keeps deleting the oldest down
+# to the min while free space is under this; a plain "10" makes min equal max
+# and leaves nothing to delete, which is how 24 snapshots once sat on hundreds
+# of gigabytes of deleted downloads with the disk at 85%. Needs no quota: free
+# space is a plain statfs. The cleanup timer is hourly, so that is the lag.
 FREE_LIMIT="0.2"
 
 # users and groups allowed to work with config
@@ -49,7 +56,7 @@ NUMBER_CLEANUP="yes"
 
 # limit for number cleanup
 NUMBER_MIN_AGE="3600"
-NUMBER_LIMIT="20"
+NUMBER_LIMIT="2-20"
 NUMBER_LIMIT_IMPORTANT="10"
 
 # create hourly snapshots
@@ -61,13 +68,15 @@ TIMELINE_CLEANUP="yes"
 # limits for timeline cleanup
 #
 # Ten hourly and seven daily is the "I deleted it this morning" window, four
-# weekly the "I deleted it this month" one. Monthly and yearly are zero on
+# weekly the "I deleted it this month" one. The lower bound of each range is
+# what survives when the disk runs short (see FREE_LIMIT): the last two hours
+# and yesterday. Monthly and yearly are zero on
 # purpose: a year-old snapshot of $HOME is not recovery, it is just a year of
 # CoW extents that cleanup can never release.
 TIMELINE_MIN_AGE="3600"
-TIMELINE_LIMIT_HOURLY="10"
-TIMELINE_LIMIT_DAILY="7"
-TIMELINE_LIMIT_WEEKLY="4"
+TIMELINE_LIMIT_HOURLY="2-10"
+TIMELINE_LIMIT_DAILY="1-7"
+TIMELINE_LIMIT_WEEKLY="0-4"
 TIMELINE_LIMIT_MONTHLY="0"
 TIMELINE_LIMIT_QUARTERLY="0"
 TIMELINE_LIMIT_YEARLY="0"

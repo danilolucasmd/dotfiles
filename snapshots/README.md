@@ -116,6 +116,14 @@ and a kernel copy.
 These never become boot entries, so they cost no ESP space at all, and they are
 the only thing standing between a mistaken `rm` and a lost afternoon.
 
+They do cost disk, though: a snapshot keeps every file deleted after it was
+taken, so clearing out a big download leaves the space held for up to four
+weeks. The limits are ranges (`2-10` hourly, `1-7` daily, `0-4` weekly) so
+that `FREE_LIMIT` can act on them: while less than 20% of the disk is free,
+the hourly cleanup deletes the oldest home snapshots down to the lower bounds.
+With a fixed number instead, snapper has no room to delete and `FREE_LIMIT`
+does nothing.
+
 `snap-pac.ini` marks kernel, graphics, systemd and bootloader transactions
 `important=yes` so they are retained under `NUMBER_LIMIT_IMPORTANT` rather than
 aged out by a run of routine installs. It does this by **package name**, not by
