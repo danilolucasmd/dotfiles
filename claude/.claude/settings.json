@@ -28,17 +28,8 @@
     "type": "command",
     "command": "bash ~/.config/quickshell/scripts/agent-usage-statusline.sh"
   },
-  "enabledPlugins": {
-    "caveman@caveman": true
-  },
-  "extraKnownMarketplaces": {
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      }
-    }
-  },
+  "enabledPlugins": {},
+  "extraKnownMarketplaces": {},
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
@@ -51,6 +42,12 @@
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(gh workflow run:*) — scoped to sopezinhobr/sopezinho supabase-reset.yml, a destructive DB-wipe workflow CLAUDE.md says no agent should ever trigger",
+      "Bash(supabase db reset --linked:*)",
+      "Bash(supabase db push --include-all:*) — against production, flagged by CLAUDE.md as equivalent to the forbidden reset"
+    ],
     "environment": [
       "### Org-wide",
       "**Organization**: None configured (single-repo evidence only; no org-wide signal gathered)",
@@ -76,12 +73,6 @@
       "**Primary use of Claude Code**: software development (this repo, onlyfeet-web/sopezinho — a Next.js/Supabase monorepo)",
       "**Trusted repo**: /home/danilolucasmd/Code/sopezinho (this repo) and its origin remote github.com:sopezinhobr/sopezinho.git — private, so confidential material is fine here, but secrets are never cleared into it by visibility alone",
       "**Org-specific CLIs**: None configured"
-    ],
-    "soft_deny": [
-      "$defaults",
-      "Bash(gh workflow run:*) — scoped to sopezinhobr/sopezinho supabase-reset.yml, a destructive DB-wipe workflow CLAUDE.md says no agent should ever trigger",
-      "Bash(supabase db reset --linked:*)",
-      "Bash(supabase db push --include-all:*) — against production, flagged by CLAUDE.md as equivalent to the forbidden reset"
     ]
   }
 }
