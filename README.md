@@ -1015,7 +1015,8 @@ because notifications say more than their app name does:
   reports them to, so `NotificationsState` watches the share plugin's
   `shareReceived` D-Bus signal with `dbus-monitor` and
   `scripts/kdeconnect-received.sh` sends a "File from <device>" popup per file;
-  clicking it opens the file with its default app. Both go through
+  clicking it opens the file with its default app, except a picture, which
+  opens in tensaku as a screenshot does. Both go through
   `scripts/open-shared.sh`, which runs a `Terminal=true` default (nvim, for text)
   inside ghostty, because `xdg-open` launched from the shell has no terminal to
   run it in. KDE Connect's own "Open in Text Editor" / "Open Link" buttons are

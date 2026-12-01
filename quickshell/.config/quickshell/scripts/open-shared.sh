@@ -28,6 +28,15 @@ open_path() {
   local path=$1 mime entry desktop dir cmd
 
   mime=$(xdg-mime query filetype "$path")
+
+  # A picture from the phone is usually headed somewhere after a markup pass,
+  # so it opens in tensaku like a screenshot does, not in the system default
+  # (the browser). SVG is the exception, a vector tensaku cannot draw on, the
+  # same carve-out yazi's opener makes.
+  if [[ $mime == image/* && $mime != image/svg+xml ]]; then
+    exec tensaku "$path"
+  fi
+
   entry=$(xdg-mime query default "$mime")
 
   desktop=""
