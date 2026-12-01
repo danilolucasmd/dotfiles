@@ -19,6 +19,9 @@ set passUnmappedKeys false
 # Vimode's default look (Vimium's yellow).
 set linkHintCharacters sadfjklewcmpgh
 
+# The modes the status bar shows in; leave one out to hide the bar there.
+set statusBar [normal, insert, hints, command, search]
+
 # Pausing halfway through a key sequence shows the keys that continue it,
 # after this many ms (qutebrowser's keyhint.delay).
 set keyhintDelay 500
