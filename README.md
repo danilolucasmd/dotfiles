@@ -193,13 +193,7 @@ the search engine.
 `brave://policy` lists what is in force and flags anything it rejected. After
 editing either file, copy it again and press "Reload policies" there.
 
-Policy cannot reach these, so they are set by hand in Brave settings:
-
-1. Add Portuguese (Brazil) to Languages
-2. Set every font to JetBrainsMono Nerd Font (Appearance, Customize fonts)
-3. Pick the grayscale theme in dark mode (Appearance)
-
-Keyboard shortcuts have no policy either, but `install.sh` patches them into
+Keyboard shortcuts have no policy, but `install.sh` patches them into
 the profile from `brave/shortcuts.json`, which lists the ones changed from
 Brave's defaults. It needs Brave to have run once and to be closed, and skips
 with a note otherwise, so a fresh install takes one more pass: open Brave,
