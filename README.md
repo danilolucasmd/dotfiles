@@ -1838,6 +1838,8 @@ Not waking was USB. The kernel leaves wakeup off on hubs and on any keyboard tha
 
 Waking to no picture had two causes. One was the GPU: nvidia-utils ships `nvidia-suspend`, `nvidia-resume` and `nvidia-hibernate` but leaves them disabled, and without them the driver uses its in-kernel save and restore, which NVIDIA documents as not covering UVM. `nvidia_uvm` is loaded here for Sunshine and Docker, and some resumes from that path never came back at all. `install.sh` enables the three units on any machine that has them. The other was hypridle: its `dpms on` fired only on input, and a wake is not input, so the panel stayed off after a resume and the monitor, newly reconnected through the KVM, saw nothing and went back to sleep. `after_sleep_cmd` now turns it on as soon as the machine is up.
 
+The first real test then found a third failure: the machine woke through the KVM and hyprlock died under the lock, leaving Hyprland's "lockscreen app died" screen, which is only recoverable from a tty. The cause was a `pkill -USR2 hyprlock` in `after_sleep_cmd`: the hyprlock that `before_sleep_cmd` starts only gets to run after the wake, and a USR2 that reaches it before it installs its handler kills it. That line is gone. As a net for whatever kills it next, everything that locks goes through `hypr/.config/hypr/scripts/lock.sh`, which relaunches hyprlock until it exits from a real unlock, and `misc.allow_session_lock_restore` lets the relaunched one take over the orphaned lock. hyprlock's output goes to the journal under `hyprlock`.
+
 The lid is separate and still `lid.sh`'s call: with no external monitor it locks, then suspends on battery and stays up on the adapter.
 
 ### Leftovers worth removing

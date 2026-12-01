@@ -176,6 +176,11 @@ hl.config({
         -- focuses the window holding the tab that fired it, and without this
         -- Hyprland drops the request. See quickshell's focus-sender.sh.
         focus_on_activate = true,
+
+        -- Let a relaunched hyprlock take over a lock whose first client died,
+        -- instead of leaving the "lockscreen app died" screen up until someone
+        -- runs clear_crashed_lockscreen from a tty. scripts/lock.sh relies on it.
+        allow_session_lock_restore = true,
     },
 
     input = {
@@ -381,7 +386,7 @@ bind("ALT + Tab", "Cycle windows", function()
     hl.dispatch(hl.dsp.window.bring_to_top())
 end)
 
-bind(mainMod .. " + Escape", "Lock screen", sh("hyprlock"))
+bind(mainMod .. " + Escape", "Lock screen", sh(home .. "/.config/hypr/scripts/lock.sh"))
 
 -- Lid switch. logind is configured to ignore the lid (install.sh writes the
 -- drop-in), so the whole policy (lock, blank, suspend, or nothing at all) is

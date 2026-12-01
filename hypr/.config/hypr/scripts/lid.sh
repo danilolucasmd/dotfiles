@@ -49,7 +49,7 @@ close)
   if on_ac; then
     # Backgrounded: hyprlock runs until it is unlocked, and this script must
     # not stay alive that long.
-    hyprlock &
+    ~/.config/hypr/scripts/lock.sh &
     hyprctl dispatch 'hl.dsp.dpms({ action = "off" })'
   else
     # No explicit lock. hypridle holds a delay inhibitor and runs its

@@ -35,11 +35,11 @@ Singleton {
 	readonly property bool panelOpen: pending !== ""
 
 	function lock(): void {
-		Quickshell.execDetached(["hyprlock"]);
+		Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/lock.sh"]);
 	}
 
 	// No lock of our own on the way down: hypridle's `before_sleep_cmd` is
-	// hyprlock, so logind's sleep hook already locks this and a second one
+	// lock.sh, so logind's sleep hook already locks this and a second one
 	// would be racing the first for the same session.
 	function suspend(): void {
 		Quickshell.execDetached(["systemctl", "suspend"]);
