@@ -714,8 +714,8 @@ What it holds while it is on is a single logind inhibitor lock,
 hypridle watches logind's `BlockInhibited` property and skips every listener it
 has while an idle lock is held, so one lock is the whole policy: no `hyprlock`
 at 900s, no `dpms off` at 930s, and no idle suspend at 1200s either, since that
-suspend is something hypridle asks `lid.sh` for rather than something logind
-does on its own. Nothing in `hypridle.conf` knows the toggle exists.
+suspend is something hypridle asks for rather than something logind does on its
+own. Nothing in `hypridle.conf` knows the toggle exists.
 
 The lock is `--what=idle` and not `idle:sleep` on purpose. Closing the lid with
 no external monitor still suspends on battery: that is a laptop going into a
@@ -1834,6 +1834,16 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
   caret script is otherwise rejected. `config.py` is
   the only config qutebrowser reads: `:set` lasts for the session, so a setting
   worth keeping goes in `config.py`
+
+### Idle suspend
+
+hypridle locks at 15 minutes, blanks the screen at 15.5 and suspends at 20, on battery and on the adapter alike, laptop and desktop the same. For a while the suspend was battery-only, which on the desktop meant never, because idling there usually means the KVM has switched to the other computer, and coming back from that suspend went wrong in two ways. Either the machine did not wake when the KVM switched back, or it woke and the monitor found no signal. Each is now fixed where it happens.
+
+Not waking was USB. The kernel leaves wakeup off on hubs and on any keyboard that is not a boot-protocol one, and the Lily58 is not, so a keypress could not wake it. Switching the KVM back could not either: the KVM unplugs its whole hub from the root port and plugs it back in, and xhci only arms wake-on-connect for a root hub that is itself allowed to wake. `install.sh` writes `/etc/udev/rules.d/90-usb-wakeup.rules`, which enables wakeup on every hub (root hubs included) and on every device with a HID interface. A bumped mouse wakes the machine too, which is what a desktop is expected to do.
+
+Waking to no picture had two causes. One was the GPU: nvidia-utils ships `nvidia-suspend`, `nvidia-resume` and `nvidia-hibernate` but leaves them disabled, and without them the driver uses its in-kernel save and restore, which NVIDIA documents as not covering UVM. `nvidia_uvm` is loaded here for Sunshine and Docker, and some resumes from that path never came back at all. `install.sh` enables the three units on any machine that has them. The other was hypridle: its `dpms on` fired only on input, and a wake is not input, so the panel stayed off after a resume and the monitor, newly reconnected through the KVM, saw nothing and went back to sleep. `after_sleep_cmd` now turns it on as soon as the machine is up.
+
+The lid is separate and still `lid.sh`'s call: with no external monitor it locks, then suspends on battery and stays up on the adapter.
 
 ### Leftovers worth removing
 

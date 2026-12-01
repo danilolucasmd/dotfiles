@@ -533,6 +533,40 @@ HandleLidSwitchExternalPower=ignore
 HandleLidSwitchDocked=ignore
 LID
 
+# hypridle suspends after 20 minutes idle on every machine, and on the desktop
+# that idle is usually the KVM having switched to the other computer. Two
+# things kept that from coming back, and both are fixed here rather than by
+# never sleeping.
+#
+# The GPU. nvidia-utils ships nvidia-suspend/resume/hibernate but leaves them
+# disabled. Without them the driver relies on its in-kernel save/restore, which
+# NVIDIA documents as not covering UVM (nvidia_uvm is loaded here for Sunshine's
+# NVENC and Docker's CUDA), and resumes from that path sometimes never came
+# back. The units walk the driver through /proc/driver/nvidia/suspend instead.
+# Guarded on the unit file so non-NVIDIA machines skip it silently.
+if [[ -e /usr/lib/systemd/system/nvidia-suspend.service ]]; then
+  echo "==> Enabling NVIDIA suspend/resume units"
+  try "nvidia sleep units" sudo systemctl enable \
+    nvidia-suspend.service nvidia-resume.service nvidia-hibernate.service
+fi
+
+# Waking up. The kernel leaves USB wakeup off on hubs and on any keyboard that
+# is not a boot-protocol one (the Lily58 is not), so a sleeping desktop ignored
+# both a keypress and the KVM switching back. The KVM drops the whole hub off
+# the root port and plugs it back in, so what has to be armed is the root
+# hub's wake-on-connect, which xhci only sets when the root hub itself may wake.
+# Every hub then, root hubs included, plus every device with a HID interface;
+# the interface rule writes to its parent because power/wakeup lives on the
+# device, not the interface.
+echo "==> Arming USB wakeup on hubs and input devices"
+sudo tee /etc/udev/rules.d/90-usb-wakeup.rules >/dev/null <<'WAKEUP'
+# Managed by dotfiles/install.sh -- see the "Idle suspend" section of README.md
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{bDeviceClass}=="09", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTR{bInterfaceClass}=="03", RUN+="/bin/sh -c 'echo enabled > /sys%p/../power/wakeup'"
+WAKEUP
+sudo udevadm control --reload-rules
+sudo udevadm trigger --subsystem-match=usb --action=add
+
 ############################################################
 # DISPLAY MANAGER (SDDM)                                   #
 ############################################################

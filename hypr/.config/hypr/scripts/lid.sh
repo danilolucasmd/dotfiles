@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Lid and idle power policy, all in one place.
+# Lid power policy, all in one place.
 #
 # logind is told to ignore the lid entirely (install.sh writes the drop-in), so
 # nothing here races with a second decision made behind Hyprland's back:
@@ -13,8 +13,8 @@
 #                                   a build or a download finishes with the lid
 #                                   shut.
 #
-# `idle` is that same battery-only suspend, called by hypridle once the screen
-# has been locked and blanked for a while.
+# Idle suspend is not decided here: hypridle suspends after 20 minutes whatever
+# the power source, so only the lid needs to know about the adapter.
 
 on_ac() {
   # "Connected to the power adapter" is the mains supply reporting online --
@@ -23,11 +23,8 @@ on_ac() {
   # laptop's PD brick already shows up as mains.
   #
   # No system battery at all means a desktop, which is on mains whether or not
-  # it reports an AC supply. The desktop here reports none, and answering
-  # "battery" made the idle listener suspend it 20 minutes after the KVM
-  # switched away, from which its NVIDIA resume sometimes never came back.
-  # A wireless mouse or headset is a Battery too, but with scope Device, so
-  # those do not make a desktop look like a laptop.
+  # it reports an AC supply. A wireless mouse or headset is a Battery too, but
+  # with scope Device, so those do not make a desktop look like a laptop.
   local supply type has_battery=0
   for supply in /sys/class/power_supply/*; do
     type=$(cat "$supply/type" 2>/dev/null)
@@ -67,11 +64,8 @@ open)
   # that, so turn it back on unconditionally.
   hyprctl dispatch 'hl.dsp.dpms({ action = "on" })'
   ;;
-idle)
-  on_ac || systemctl suspend
-  ;;
 *)
-  echo "usage: ${0##*/} {close|open|idle}" >&2
+  echo "usage: ${0##*/} {close|open}" >&2
   exit 1
   ;;
 esac
