@@ -832,12 +832,10 @@ the four deliberate ones by typing their name. Lock and suspend do exactly what
 they say the moment they are picked; suspend does not lock on its way down,
 because hypridle's `before_sleep_cmd` is `hyprlock` and logind runs it before
 the machine goes anywhere. Restart and shut down are the two that ask: both open
-the same small card — retitled "Restart?" or "Shut down?" — with Cancel
-selected, and the selection starts on the harmless button on purpose. A launcher
-row is one fuzzy match and one Return away from whatever was typed, which is the
-right amount of friction for opening a window and the wrong amount for taking
-the machine down with unsaved work on it — a card whose default answer was "yes"
-would be a delay rather than a confirmation. Left, Right or Tab moves between
+the same small card, retitled "Restart?" or "Shut down?", with the action
+button selected, so a second Return goes through. A launcher row is one fuzzy
+match and one Return away from whatever was typed, and the card turns that into
+two, with the question on screen in between and Escape to back out. Left, Right or Tab moves between
 the buttons, Return presses the selected one, Escape and a click outside both
 cancel. One card rather than two because the question is the same one and the
 difference is only what the machine does after it has gone down.

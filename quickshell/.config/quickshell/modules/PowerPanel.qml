@@ -13,11 +13,10 @@ import qs.components
 Panel {
 	id: root
 
-	// 0 is Cancel, 1 is the destructive one. The selection starts on Cancel and
-	// not on the button the row was reaching for, which is the whole
-	// confirmation: a stray fuzzy match answered with a reflexive second Return
-	// has to land on the harmless one, or the card is only a delay.
-	property int cursor: 0
+	// 0 is Cancel, 1 is the destructive one. The selection starts on the action,
+	// so picking the row and pressing Return again goes through: the card's job is
+	// to make the machine going down something seen, and Escape is the way out.
+	property int cursor: 1
 
 	// Which action is being asked about, latched at open time rather than bound
 	// to PowerState.pending: answering the card clears `pending` first, and a
@@ -35,8 +34,8 @@ Panel {
 	open: PowerState.panelOpen
 	onDismissed: PowerState.close()
 
-	// Back to Cancel on every open. A card that remembers the selection would
-	// be one that confirms itself the second time it is asked. Through
+	// Back to the action on every open, whatever the last answer moved it to.
+	// Through
 	// Connections rather than a plain `onVisibleChanged` here: Panel already
 	// handles that signal to put the keyboard back on the card, and a handler
 	// declared in a derived component replaces the base one rather than running
@@ -46,7 +45,7 @@ Panel {
 
 		function onVisibleChanged() {
 			if (root.visible) {
-				root.cursor = 0;
+				root.cursor = 1;
 				root.action = PowerState.pending;
 			}
 		}
