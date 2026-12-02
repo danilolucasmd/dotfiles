@@ -234,10 +234,11 @@ There is no settings page: `:reloadExtension` reloads the extension's code.
 
 Setup on a new machine, once the repo is cloned:
 
-1. `brave://extensions`, Developer mode on, "Load unpacked", pick `~/Code/vimode`.
-   Policy can only force-install extensions from a store. Brave keeps loading
-   it from that directory, so a change there applies after the reload button
-   on its card.
+1. Nothing to do for the extension itself: `brave/managed.json` force-installs
+   it from the Chrome Web Store, alongside 1Password. To work on it, load
+   `~/Code/vimode` unpacked as well (`brave://extensions`, Developer mode on,
+   "Load unpacked"); that copy has its own id, so disable one of the two
+   while the other is in use.
 2. On any web page, type `:importConfig` and pick `vimode/vimoderc`. Until
    then Vimode runs its own defaults, Vimium's keys, which differ from these
    (tabs on `H`/`L` here, history there).
