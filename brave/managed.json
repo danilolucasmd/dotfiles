@@ -35,7 +35,6 @@
   "NotificationsAllowedForUrls": [
     "https://calendar.google.com",
     "https://claude.ai",
-    "https://fluxer.com",
     "https://web.whatsapp.com"
   ],
   "NotificationsBlockedForUrls": [

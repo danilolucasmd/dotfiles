@@ -184,7 +184,7 @@ part of Brave that a repo can hold.
 - 1Password, Dark Reader and YouTube Row Fixer are installed automatically
   and cannot be removed. Their own settings live in browser storage, not here.
 - Spellcheck runs in English and Portuguese (Brazil).
-- Notifications are allowed for Calendar, Claude, Fluxer and WhatsApp, and
+- Notifications are allowed for Calendar, Claude and WhatsApp, and
   blocked for Netflix and YouTube.
 
 `recommended.json` only sets defaults that Settings can still change: Google as
