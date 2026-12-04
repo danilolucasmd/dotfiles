@@ -34,6 +34,7 @@ set smoothScroll true
 # routes with pushState after loading /app or /login, so the whole origin goes.
 exclude https://web.whatsapp.com/*
 exclude https://discord.com/*
+exclude https://fluxer.com/app*
 
 # Modes
 map i enterInsertMode
