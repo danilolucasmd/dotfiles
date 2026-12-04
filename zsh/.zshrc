@@ -230,11 +230,11 @@ function y() {
 	rm -f -- "$tmp"
 }
 
-# Open Nautilus, detached from the terminal so it survives closing the shell.
-# `open` with no args opens Nautilus at its default location, `open .` opens the
-# current directory, `open ~/Code` opens that path.
+# Open yazi in this terminal, through `y` above so quitting leaves the shell in
+# the directory yazi was last in. `open` with no args starts in the current
+# directory, `open ~/Code` in that path.
 function open() {
-	nohup nautilus "$@" >/dev/null 2>&1 &!
+	y "$@"
 }
 
 # Anything installed outside pacman lands here: the Claude Code CLI, uv and
