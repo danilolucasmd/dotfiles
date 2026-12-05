@@ -341,7 +341,10 @@ to its edges rather than laid out in it: the reminder alarm clock and then the
 night light glyph on the left, the keep-awake mug, the recording dot and the
 red muted-mic glyph on the right. The mic glyph shows only while every input is
 muted, which is what the mute key does (it mutes all of them, since apps like
-Discord pick their own input), and clicking it unmutes. All but the mug come and go mid-session, and anchoring is what keeps
+Discord pick their own input), and clicking it unmutes. A fullscreen window
+hides the bar, so while one is up a red badge with the same glyph appears in
+that screen's bottom-right corner on the overlay layer (`MicMutedBadge.qml`).
+All but the mug come and go mid-session, and anchoring is what keeps
 the clock from sliding sideways when they do; the mug is always there, and is
 what the dot anchors to. On the left the reminder glyph takes the slot against
 the weather and pushes the night light outboard of it, so the pair grow leftward

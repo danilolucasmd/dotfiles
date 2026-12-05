@@ -53,6 +53,7 @@ ShellRoot {
 	// neither may take the keyboard.
 	VolumeOsd {}
 	NotificationPopups {}
+	MicMutedBadge {}
 
 	// `qs ipc call <panel> toggle`, which is what super+A, super+B, super+C and
 	// super+N run.
