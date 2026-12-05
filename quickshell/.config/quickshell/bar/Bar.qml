@@ -102,8 +102,16 @@ Variants {
 			}
 
 			Recording {
+				id: recording
+
 				anchors.left: keepAwake.right
 				anchors.verticalCenter: parent.verticalCenter
+			}
+
+			MicMuted {
+				anchors.left: recording.right
+				anchors.verticalCenter: parent.verticalCenter
+				afterIndicator: recording.active
 			}
 
 			// The other side of the centre group gets the two indicators that
