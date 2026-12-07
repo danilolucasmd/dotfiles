@@ -31,6 +31,17 @@ chmod +x install.sh
 ./install.sh
 ```
 
+Reboot into Hyprland, then run the steps that need you there:
+
+```bash
+~/dotfiles/post-install.sh
+```
+
+It asks for the NAS password (`nas-setup`), connects Google Drive
+(`rclone-gdrive-setup`) and sets Brave's keyboard shortcuts, so sign in to 1Password with the CLI toggle on first
+(section 3). What cannot be automated at all is in the "After installation"
+lists below.
+
 Two things that are load-bearing:
 
 - **`-b arch`.** The repo's default branch is `omarchy`; a plain `git clone`
@@ -193,11 +204,11 @@ the search engine.
 `brave://policy` lists what is in force and flags anything it rejected. After
 editing either file, copy it again and press "Reload policies" there.
 
-Keyboard shortcuts have no policy, but `install.sh` patches them into
+Keyboard shortcuts have no policy, but `post-install.sh` patches them into
 the profile from `brave/shortcuts.json`, which lists the ones changed from
-Brave's defaults. It needs Brave to have run once and to be closed, and skips
-with a note otherwise, so a fresh install takes one more pass: open Brave,
-quit it, and run `install.sh` again (or just its "brave shortcuts" lines).
+Brave's defaults. It needs Brave to have run once and to be closed, so the
+script asks you to open and quit Brave first when it has not. Re-run it after
+editing `shortcuts.json`.
 Today it frees Ctrl+T (removed from "New tab") so the key reaches pages and
 Vimode maps it to its `open -t` prompt. Only the shortcuts Chromium reserves
 (Ctrl+T, Ctrl+W, Ctrl+N, Ctrl+Tab and a few more) need this; any other, like
@@ -278,7 +289,8 @@ everything `install.sh` clones is cloned over HTTPS.
 
 After signing in to 1Password with the CLI toggle on:
 
-- Run `rclone-gdrive-setup` and log in to Google in the browser it opens
+- Run `post-install.sh` (or `rclone-gdrive-setup` on its own) and log in to
+  Google in the browser it opens
 
 That creates rclone's `gdrive` remote. It authenticates with our own OAuth
 client, a Desktop app client in the Google Cloud project "rclone", rather than
@@ -1465,7 +1477,7 @@ was never doing anything. Where GRUB is real, it stays and keeps working.
 
 The compose table is `xcompose/.XCompose`. It includes the locale's stock table and redefines the eight acute-c sequences to ç and Ç. libxkbcommon reads it in place of the system file, and so does fcitx5, which every app types through. Because it is a file in `$HOME`, no package upgrade can undo it. An earlier version of this fix used sed on `/usr/share/X11/locale/en_US.UTF-8/Compose`, and every libx11 upgrade wiped that out. fcitx5 loads the table once at startup, so after an edit run `pkill -x fcitx5; fcitx5 -d` and relaunch any app that was already open.
 
-`post-install.sh` takes care of GTK apps that do their own compose handling. It adds `en` to the locales of the cedilla input module in gtk3's `immodules.cache`. gtk3 regenerates that file when it upgrades, so if the cedilla breaks in a GTK app, run `./post-install.sh` again. `install.sh` calls it, so a fresh install needs nothing extra.
+`install.sh` takes care of GTK apps that do their own compose handling. It adds `en` to the locales of the cedilla input module in gtk3's `immodules.cache`. gtk3 regenerates that file when it upgrades, so if the cedilla breaks in a GTK app, run `sudo sed -i 's/"az:ca:co:fr:gv:oc:pt:sq:tr:wa"/"az:ca:co:fr:gv:oc:pt:sq:tr:wa:en"/' /usr/lib/gtk-3.0/3.0.0/immodules.cache` and restart the app.
 
 ---
 
@@ -1803,6 +1815,13 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
   SD card, <kbd>g</kbd> <kbd>m</kbd> goes to the mounted drives and
   <kbd>g</kbd> <kbd>p</kbd> to phones and network shares mounted through gvfs.
   The plugin itself is fetched by `ya pkg install` and not committed
+- The NAS (pinas, a Raspberry Pi running OpenMediaVault) is mounted at `~/NAS`
+  by a systemd automount that `install.sh` writes into `/etc/fstab`, so it is an
+  ordinary folder to yazi and everything else; <kbd>g</kbd> <kbd>n</kbd> goes
+  there. Nothing touches the network until the folder is opened, and a NAS that
+  is off fails after five seconds instead of hanging. The password is per
+  machine: `post-install.sh` runs `nas-setup`, which writes it root-only to
+  `/etc/samba/credentials/pinas`. Run `nas-setup` again to change the password
 - Video opens in mpv everywhere: `install.sh` makes it the xdg handler for
   every `video/*` type its desktop file claims, which covers Nautilus, and
   yazi's `play` opener calls it directly so a multi-file selection becomes a

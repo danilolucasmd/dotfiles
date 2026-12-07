@@ -94,6 +94,16 @@ a change is deliberately machine-local, say so rather than staying silent.
 `install.sh` is re-runnable, and wraps every step that may fail without
 deserving to take the install down in `try "<name>" <cmd>`.
 
+## What happens after install.sh
+
+`install.sh` runs unattended, so anything that has to happen after it goes in
+`post-install.sh`, which the user runs once after the first reboot (and which
+`install.sh` suggests in its closing message). Each step there must be safe to
+re-run and skip itself when already done. A step that cannot be automated at
+all, such as signing in to an app, goes in the README's "After installation"
+lists instead. Never leave a post-install step documented only in a note
+somewhere else.
+
 ## Adding a quickshell panel
 
 A panel is the click-open card the bar modules raise, and it is spread across

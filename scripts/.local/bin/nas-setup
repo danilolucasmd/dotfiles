@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+#
+# nas-setup: store the SMB password for the pinas share, so the ~/NAS automount
+# that install.sh writes into /etc/fstab can log in.
+#
+# The password goes to /etc/samba/credentials/pinas, root-only, because the
+# mount is made by systemd as root and mount.cifs reads it from there. It never
+# enters this repo; that is why the fstab line is committed and this is not.
+#
+# Re-running is safe and is how to change the password: the file is rewritten
+# and the share is remounted so the next access uses the new one.
+
+set -euo pipefail
+
+readonly HOST=pinas SHARE=shared
+readonly CREDS=/etc/samba/credentials/$HOST
+readonly MOUNT=$HOME/NAS
+
+die() { printf 'nas-setup: %s\n' "$*" >&2; exit 1; }
+
+command -v mount.cifs >/dev/null || die "cifs-utils is not installed"
+grep -q "//$HOST/$SHARE" /etc/fstab || die "no //$HOST/$SHARE line in /etc/fstab; run install.sh first"
+
+read -rp "SMB user on $HOST [$USER]: " user
+user=${user:-$USER}
+read -rsp "SMB password for $user: " pass
+echo
+
+# Written through stdin so the password never appears in a process listing.
+sudo install -d -m 700 /etc/samba/credentials
+printf 'username=%s\npassword=%s\n' "$user" "$pass" |
+	sudo install -m 600 /dev/stdin "$CREDS"
+
+unit=$(systemd-escape -p --suffix=automount "$MOUNT")
+sudo umount -q "$MOUNT" 2>/dev/null || true
+sudo systemctl daemon-reload
+sudo systemctl restart "$unit"
+
+ls "$MOUNT" >/dev/null && echo "==> //$HOST/$SHARE is mounted at $MOUNT"

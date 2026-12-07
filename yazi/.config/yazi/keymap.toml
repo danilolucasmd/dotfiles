@@ -18,4 +18,5 @@ prepend_keymap = [
 	# has mounted it: Nautilus, or `gio mount -li` then `gio mount mtp://...`.
 	{ on = [ "g", "m" ], run = 'shell -- ya emit cd "/run/media/$USER"', desc = "Go to mounted drives" },
 	{ on = [ "g", "p" ], run = 'shell -- ya emit cd "$XDG_RUNTIME_DIR/gvfs"', desc = "Go to phones and network mounts (gvfs)" },
+	{ on = [ "g", "n" ], run = 'shell -- ya emit cd "$HOME/NAS"', desc = "Go to the NAS" },
 ]

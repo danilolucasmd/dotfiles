@@ -620,8 +620,8 @@ echo "==> Installing pacman packages"
 # up in the bar's media module and panel alongside a browser or Spotify.
 #
 # rclone backs game saves up to Google Drive. Its login is per machine and stays
-# out of this repo: run `rclone-gdrive-setup` after signing in to 1Password,
-# which reads our own OAuth client from 1Password (README section 3).
+# out of this repo: post-install.sh runs `rclone-gdrive-setup` once 1Password
+# is signed in, which reads our own OAuth client from it (README section 3).
 #
 # Brave (AUR, below) is the default browser and runs the web apps. qutebrowser
 # stays installed with its config, but nothing opens in it: Google refuses to
@@ -678,6 +678,7 @@ pac \
   zathura \
   zathura-pdf-mupdf \
   rclone \
+  cifs-utils \
   steam
 
 # The package cache otherwise keeps every version pacman ever downloaded; it had
@@ -1166,33 +1167,9 @@ for level in managed recommended; do
     "$DOTFILES/brave/$level.json" "/etc/brave/policies/$level/dotfiles.json"
 done
 
-# Keyboard shortcuts have no policy. Brave keeps them in the profile's
-# Preferences, under brave.accelerators: command id to its keys. That pref is
-# not one of the signed ones, so it can be patched, but only while Brave is
-# closed (it rewrites the file as it runs) and only once Brave has run and
-# written the full table (a partial one is not known to be safe).
-# brave/shortcuts.json holds the commands changed from Brave's defaults, with
-# their keys as they should be:
-#   34014  New tab: Ctrl+T removed, so it reaches the page and Vimode maps it
-#          (<c-t> in vimode/vimoderc); AppNew is the keyboard's media key.
-# Only the shortcuts Chromium reserves (Ctrl+T, Ctrl+W, Ctrl+N, Ctrl+Tab...)
-# need removing: the browser acts on those before the page sees them. Any
-# other, Ctrl+L included, goes to the page first, and Vimode cancels the ones
-# it maps.
-# To find a command's id, change it in brave://settings/system/shortcuts and
-# compare brave.accelerators with brave.default_accelerators.
-brave_prefs="$HOME/.config/BraveSoftware/Brave-Browser/Default/Preferences"
-if [ ! -f "$brave_prefs" ] || ! jq -e '.brave.accelerators' "$brave_prefs" >/dev/null 2>&1; then
-  skip "brave shortcuts (open Brave once, quit it, and run this again)"
-elif pgrep -x brave >/dev/null; then
-  skip "brave shortcuts (quit Brave and run this again)"
-else
-  try "brave shortcuts" sh -c '
-    tmp=$(mktemp) &&
-    jq --slurpfile s "$1" ".brave.accelerators += \$s[0]" "$2" > "$tmp" &&
-    mv "$tmp" "$2"
-  ' sh "$DOTFILES/brave/shortcuts.json" "$brave_prefs"
-fi
+# Keyboard shortcuts have no policy, and patching them needs Brave to have run
+# once and be closed, which an unattended run cannot arrange. post-install.sh
+# does it.
 
 # docker-desktop points the CLI at its own socket by writing a `desktop-linux`
 # context and making it current, which is the right answer only while Desktop
@@ -1555,6 +1532,36 @@ if [[ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]]; then
 fi
 
 ############################################################
+# NAS                                                      #
+############################################################
+
+# pinas (a Raspberry Pi running OpenMediaVault) serves one SMB share, mounted
+# at ~/NAS so yazi and everything else see it as an ordinary folder.
+#
+# x-systemd.automount rather than a boot-time mount: nothing touches the NAS
+# until the folder is opened, so a powered-off Pi costs nothing at boot or at
+# login. noauto keeps the mount itself out of local-fs, and nofail makes sure
+# a missing NAS can never drop boot into emergency mode.
+#
+# soft and mount-timeout=5 are what stop a dead NAS from freezing whatever
+# opened the folder: the default hard mount retries forever, which in a file
+# manager means a window that hangs until the Pi comes back. idle-timeout
+# unmounts after ten quiet minutes, so a NAS that rebooted in the meantime is
+# simply mounted afresh on the next access instead of leaving a stale handle.
+#
+# The password is per machine and lives in /etc/samba/credentials/pinas,
+# written by `nas-setup`, which post-install.sh runs. Until then, opening
+# ~/NAS fails with a permission error and nothing else is affected.
+echo "==> Adding the NAS automount"
+mkdir -p "$HOME/NAS"
+if ! grep -q '^//pinas/shared ' /etc/fstab; then
+  printf '\n# pinas SMB share, mounted on first access (see install.sh, NAS)\n//pinas/shared %s cifs credentials=/etc/samba/credentials/pinas,uid=%s,gid=%s,vers=3.1.1,soft,_netdev,nofail,noauto,x-systemd.automount,x-systemd.mount-timeout=5,x-systemd.idle-timeout=10min 0 0\n' \
+    "$HOME/NAS" "$(id -u)" "$(id -g)" | sudo tee -a /etc/fstab >/dev/null
+fi
+try "NAS automount" sudo systemctl daemon-reload
+try "NAS automount" sudo systemctl restart remote-fs.target
+
+############################################################
 # SERVICES                                                 #
 ############################################################
 
@@ -1620,9 +1627,13 @@ fi
 # Makes ' + c produce ç rather than ć on the us-intl layout in GTK apps that do
 # their own compose handling. The compose table itself is ~/.XCompose, stowed
 # above; this patches gtk3's immodules.cache, which an upgrade regenerates, so
-# it has to run again after one. See post-install.sh.
+# it has to run again after one (README section 11 has the command).
 echo "==> Applying GTK cedilla fix"
-try "cedilla fix" "$DOTFILES/post-install.sh"
+for cache in /usr/lib/gtk-2.0/2.10.0/immodules.cache /usr/lib/gtk-3.0/3.0.0/immodules.cache; do
+  [[ -f "$cache" ]] || continue
+  try "cedilla fix ($cache)" sudo sed -i \
+    's/"az:ca:co:fr:gv:oc:pt:sq:tr:wa"/"az:ca:co:fr:gv:oc:pt:sq:tr:wa:en"/' "$cache"
+done
 
 ############################################################
 # WEB APPS                                                 #
@@ -1662,6 +1673,6 @@ if ((${#FAILED[@]})); then
   echo " Nothing was asked while these failed. Re-running install.sh retries them."
   echo
 fi
-echo " Reboot and log into the Hyprland session."
-echo " Review README.md for remaining manual steps."
+echo " Reboot and log into the Hyprland session, then run ./post-install.sh"
+echo " for the steps that need you there. README.md lists what is left after that."
 echo "========================================================"
