@@ -2,7 +2,7 @@
 #
 # Nothing opens this by hand. screenshot.sh writes a PNG and notifies; clicking
 # that notification (the popup, or its row in the notifications panel) lands in
-# focus-sender.sh's path pass, which opens the file here instead of in nautilus.
+# focus-sender.sh's path pass, which opens the file here instead of in yazi.
 # See quickshell/.config/quickshell/scripts/focus-sender.sh.
 #
 # Only what differs from the defaults is set. `tensaku --help` and

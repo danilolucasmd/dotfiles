@@ -37,6 +37,11 @@ hl.env("STEAM_FORCE_DESKTOPUI_SCALING", "1")
 -- the dark bar or not at all; breeze-dark ships light variants built for it.
 hl.env("QS_ICON_THEME", "breeze-dark")
 
+-- GTK 3 apps (OrcaSlicer among them) draw their own Open/Save dialog unless
+-- told to ask the desktop portal, which here means the yazi picker
+-- (portal/). GTK 4 and Chromium already ask the portal on their own.
+hl.env("GTK_USE_PORTAL", "1")
+
 -- 1Password's SSH agent. ~/.ssh/config already points OpenSSH at the socket
 -- with IdentityAgent, so `ssh` and `git` were fine without this, but anything
 -- that looks for the agent the normal way (ssh-add, and any client that is not
@@ -78,7 +83,6 @@ hl.monitor({ output = "", mode = "highrr", position = "auto", scale = 1 })
 ---------------------
 
 local terminal = "ghostty"
-local fileManager = "nautilus"
 
 -------------------
 ---- AUTOSTART ----
@@ -86,13 +90,12 @@ local fileManager = "nautilus"
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("fcitx5 -d")
-    -- Authentication agent for polkit prompts (mounting disks in Nautilus, the
-    -- Proton VPN helper). Without one running, anything that asks for
+    -- Authentication agent for polkit prompts (mounting a disk that udisks
+    -- will not mount unasked, the Proton VPN helper). Without one running, anything that asks for
     -- privileges gets no dialog and simply fails.
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
     -- Mounts USB sticks and SD cards the moment they are plugged in, and links
-    -- them as ~/USB while they are. Nautilus only automounts while it is
-    -- running; this does it always. Settings are in udiskie/config.yml.
+    -- them as ~/USB while they are. Settings are in udiskie/config.yml.
     hl.exec_cmd("udiskie")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprpaper")

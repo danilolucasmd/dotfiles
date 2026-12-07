@@ -11,7 +11,7 @@ is a set of curated `/etc` files it installs, and a package may carry a
 When a change alters something it describes, update it in the same turn.
 
 Not everything the system needs is a file. Desktop preferences live in dconf, a
-binary database that cannot be symlinked, so `nautilus/dconf.ini` keeps them as
+binary database that cannot be symlinked, so `gtk/dconf.ini` keeps them as
 a curated keyfile that `install.sh` applies with `dconf load /` -- a merge, not
 a replace. Anything else that turns out to be dconf-shaped belongs there too.
 
@@ -30,7 +30,7 @@ copy to keep in sync. Two consequences worth holding onto:
   single symlinks to the directory here -- so a **new**
   file appears live the moment it is written. The exceptions are the packages
   stowed `--no-folding` (`panels`, `dbus`, `claude`, `herdr`, `kanata`,
-  `nautilus`), where each file is linked individually and a new one needs
+  `gtk`), where each file is linked individually and a new one needs
   `stow --no-folding <pkg>` before the system can see it.
 - **Never run `./install.sh` to test a change.** It is a full system install:
   sudo, pacman, AUR builds, systemd units, `usermod`. Run the single command the

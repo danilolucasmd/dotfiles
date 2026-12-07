@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=yazi
+Comment=Open a folder in yazi
+# The handler for inode/directory (install.sh, DEFAULT APPLICATIONS): any app
+# that xdg-opens a folder gets yazi in a new ghostty window. yazi's own
+# yazi.desktop is Terminal=true, which outside a desktop environment xdg-open
+# can only run in the terminal it was started from, and an app has none.
+# NoDisplay keeps it out of the launcher, which already lists ghostty and yazi.
+Exec=ghostty -e yazi %f
+Terminal=false
+NoDisplay=true
+MimeType=inode/directory;

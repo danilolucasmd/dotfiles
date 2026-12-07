@@ -148,10 +148,10 @@ rm -f "$sudoers_candidate"
 
 # On a btrfs root this script REPLACES THE BOOTLOADER: archinstall leaves you on
 # systemd-boot, and the snapshot section installs Limine over it so that btrfs
-# snapshots become boot entries (see README.md section 10). The systemd-boot EFI
+# snapshots become boot entries (see README.md section 9). The systemd-boot EFI
 # binary and its NVRAM entry are left in place as a fallback, but this is the
 # one step here that can cost you a reboot, so it is worth knowing up front.
-echo "==> Note: on btrfs, this migrates the bootloader to Limine. See README.md section 10."
+echo "==> Note: on btrfs, this migrates the bootloader to Limine. See README.md section 9."
 
 # Everything below assumes the repo is checked out here: hyprland.lua, the
 # stow invocations and the sddm theme permissions all refer to it by path.
@@ -230,7 +230,7 @@ resolve_stow_conflicts() {
 ############################################################
 
 # Screenshots is where screenshot.sh writes and Videos is where
-# screen-record.sh does; Code is where the repos live and what the Nautilus
+# screen-record.sh does; Code is where the repos live and what the GTK dialog
 # sidebar points at.
 echo "==> Creating directories"
 mkdir -p \
@@ -615,7 +615,7 @@ echo "==> Installing pacman packages"
 #
 # mpv is the video player: yazi's `play` opener calls it directly and the
 # default-applications step below makes it the handler for video/*, which is
-# what Nautilus and every xdg-open go through. mpv-mpris is a system-wide mpv
+# what every xdg-open goes through. mpv-mpris is a system-wide mpv
 # script that publishes playback over MPRIS, which is how an mpv window shows
 # up in the bar's media module and panel alongside a browser or Spotify.
 #
@@ -663,8 +663,6 @@ pac \
   hypridle \
   hyprpicker \
   hyprsunset \
-  nautilus \
-  sushi \
   gvfs-mtp \
   udiskie \
   video-trimmer \
@@ -726,7 +724,7 @@ if [[ "$(findmnt -no FSTYPE /)" == "btrfs" ]]; then
   # The curated configs are copied over whatever create-config produced, every
   # run, so a re-run re-asserts them. They cannot be stow symlinks: snapper
   # rewrites its own config file whenever anything calls set-config, and that
-  # would have it writing into this repo. Same shape as nautilus/dconf.ini.
+  # would have it writing into this repo. Same shape as gtk/dconf.ini.
   #
   # snapperd is stopped first, and ALLOW_USERS is substituted into the file
   # rather than applied afterwards with `snapper set-config`. Both for the same
@@ -1103,7 +1101,7 @@ echo "==> Installing AUR packages"
 # ones, and four that still compile -- rtl8188gu-dkms-git because a kernel
 # module has to be built against the running kernel, tensaku, wifitui and
 # xdg-desktop-portal-termfilechooser because none has a -bin variant. README
-# section 10 has the accounting.
+# section 9 has the accounting.
 aur_packages=(
   rtl8188gu-dkms-git
   herdr-bin
@@ -1211,7 +1209,7 @@ pac tree-sitter-cli
 # Not what installs pkg any more -- since v0.1.2 it ships prebuilt binaries for
 # all four linux/macOS targets and the block below downloads one. It stays
 # because this box is where pkg gets worked on: pointing it at a clone means
-# `cargo install --path ~/Code/pkg --root ~/.local` (README section 13), and
+# `cargo install --path ~/Code/pkg --root ~/.local` (README section 12), and
 # that needs cargo on a machine that has never had it.
 #
 # Not for the installer's cargo fallback, which sounds like a second reason and
@@ -1361,9 +1359,9 @@ fi
 # below) in ~/.config/herdr -- and letting stow fold any of them into a single
 # symlink would send all of that into this repo.
 #
-# dbus carries one file: a D-Bus activation override for sushi (Nautilus'
-# spacebar quick preview) that sets SUSHI_USE_GST_GTKSINK=1, because
-# GStreamer's gtkglsink is broken on NVIDIA. See dbus/README.md.
+# dbus carries one file: the activation entry that makes yazi-filemanager1
+# (scripts/) the session's org.freedesktop.FileManager1, which is what "Show in
+# folder" in Brave and OrcaSlicer calls. See dbus/README.md.
 stow --no-folding dbus
 
 # qutebrowser writes its bookmarks, quickmarks, autoconfig.yml and greasemonkey
@@ -1372,25 +1370,24 @@ stow --no-folding dbus
 resolve_stow_conflicts --no-folding qutebrowser
 stow --no-folding qutebrowser
 
-# nautilus carries the sidebar bookmarks, ~/.config/gtk-3.0/bookmarks, which
-# GTK 4 still reads from the gtk-3.0 path and which the Open/Save dialogs share
-# with Nautilus. --no-folding so that ~/.config/gtk-3.0 stays a real directory:
+# gtk carries the GTK Open/Save dialogs' sidebar bookmarks,
+# ~/.config/gtk-3.0/bookmarks, which GTK 4 still reads from the gtk-3.0 path.
+# --no-folding so that ~/.config/gtk-3.0 stays a real directory:
 # folding it would pull the whole GTK 3 config dir into this repo, and theme
 # tools like nwg-look write a settings.ini in there. --ignore keeps dconf.ini,
 # which is loaded below rather than symlinked, out of $HOME; it adds to stow's
 # built-in ignore list rather than replacing it, so README.md is still skipped.
-resolve_stow_conflicts --no-folding --ignore='^dconf\.ini$' nautilus
-stow --no-folding --ignore='^dconf\.ini$' nautilus
+resolve_stow_conflicts --no-folding --ignore='^dconf\.ini$' gtk
+stow --no-folding --ignore='^dconf\.ini$' gtk
 
-# The rest of what Nautilus remembers -- list view instead of icon grid, hidden
-# files in the file dialogs -- lives in dconf, a binary database the whole
+# The dialogs' preferences -- hidden files shown, newest first -- live in dconf, a binary database the whole
 # desktop shares, so it is the one thing here that cannot be a stow symlink.
 # `dconf load` merges: it writes the keys in the keyfile and leaves every other
 # key alone, which is what makes loading at `/` safe and re-runnable. Only keys
 # that differ from the GSettings schema defaults are in there; see
-# nautilus/README.md for how to add one. Needs a dconf the user can write, so
+# gtk/README.md for how to add one. Needs a dconf the user can write, so
 # it is deliberately not sudo.
-try "nautilus/GTK preferences" dconf load / < "$DOTFILES/nautilus/dconf.ini"
+try "GTK dialog preferences" dconf load / < "$DOTFILES/gtk/dconf.ini"
 
 # yazi plugins are not in the repo: package.toml pins each one by commit and
 # hash, and `ya pkg install` fetches exactly that into the stowed plugins/
@@ -1577,18 +1574,20 @@ sudo systemctl enable bluetooth.service
 # DEFAULT APPLICATIONS                                     #
 ############################################################
 
-# Nautilus owns directories. This used to name `ghostty.desktop`, which does
-# not exist -- ghostty ships com.mitchellh.ghostty.desktop -- and xdg-mime
-# writes whatever it is given without checking, so the bad entry sat in
-# mimeapps.list doing nothing but shadowing the real handler.
+# yazi owns directories, through yazi-folder.desktop (the yazi package), which
+# opens it in a ghostty window. Not yazi's own yazi.desktop: that one is
+# Terminal=true, which xdg-open outside a desktop environment can only run in
+# the terminal it was started from, and an app opening a folder has none.
+# xdg-mime writes whatever it is given without checking, so a wrong name here
+# sits in mimeapps.list doing nothing but shadowing the real handler.
 echo "==> Setting default applications"
-xdg-mime default org.gnome.Nautilus.desktop inode/directory
+xdg-mime default yazi-folder.desktop inode/directory
 
 # mpv owns video. Taken from the MimeType list mpv.desktop itself declares
 # rather than a hand-kept list, so a format mpv learns to claim is picked up on
 # the next run. Without this the handler is whichever installed app sorted
-# first, which on this machine was Video Trimmer: double-clicking a film in
-# Nautilus opened an editor. Audio is left alone on purpose.
+# first, which on this machine was Video Trimmer: double-clicking a film in a
+# file manager opened an editor. Audio is left alone on purpose.
 if [[ -f /usr/share/applications/mpv.desktop ]]; then
   mapfile -t mpv_video_types < <(
     sed -n 's/^MimeType=//p' /usr/share/applications/mpv.desktop | tr ';' '\n' | grep '^video/'
@@ -1632,7 +1631,7 @@ fi
 # Makes ' + c produce ç rather than ć on the us-intl layout in GTK apps that do
 # their own compose handling. The compose table itself is ~/.XCompose, stowed
 # above; this patches gtk3's immodules.cache, which an upgrade regenerates, so
-# it has to run again after one (README section 11 has the command).
+# it has to run again after one (README section 10 has the command).
 echo "==> Applying GTK cedilla fix"
 for cache in /usr/lib/gtk-2.0/2.10.0/immodules.cache /usr/lib/gtk-3.0/3.0.0/immodules.cache; do
   [[ -f "$cache" ]] || continue

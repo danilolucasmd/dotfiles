@@ -144,36 +144,30 @@ whole batch.
 
 ---
 
-## 1. Nautilus Bookmarks & Preferences
+## 1. Files: yazi Everywhere
 
-Fully automated by `install.sh` — nothing to do by hand. This used to be a
-manual step: add Code, Downloads and Pictures to the sidebar yourself on every
-new machine, and set the view back to a list every time. Both halves are in the
-`nautilus` stow package now.
+Fully automated by `install.sh`, nothing to do by hand. yazi is the only file
+manager; Nautilus is not installed. Everything that used to hand you to it
+lands in yazi instead:
 
-The sidebar bookmarks are a plain file, `~/.config/gtk-3.0/bookmarks` — still
-the GTK 3 path, which is where GTK 4 and current Nautilus read them from — so
-they are a normal stow symlink, and the link survives Nautilus rewriting the
-file. Bookmarking a folder in the sidebar therefore shows up as a diff in this
-repo with nothing to copy back by hand, and the same list feeds the sidebar of
-every app's Open/Save dialog.
+- **A folder opened from any app** (`xdg-open`, Brave's "Open folder"):
+  `yazi-folder.desktop` (the `yazi` package) is the `inode/directory` handler
+  and opens yazi in a ghostty window.
+- **"Show in folder"** (Brave's downloads, OrcaSlicer after an export): apps
+  call the `org.freedesktop.FileManager1` D-Bus interface, which
+  `yazi-filemanager1` (`scripts/`) answers by opening yazi with the file
+  highlighted. `dbus/README.md` has the activation entry and a command to test
+  it.
+- **Open and Save dialogs**: the yazi picker, through the desktop portal (see
+  `portal/` and the notes in section 16). `GTK_USE_PORTAL=1` in `hyprland.lua`
+  sends GTK 3 apps such as OrcaSlicer there too.
+- **A phone**: <kbd>g</kbd> <kbd>p</kbd> in yazi mounts it over MTP (gvfs-mtp)
+  if it is plugged in and goes there. Unlock it and pick "File transfer" first.
 
-The preferences cannot work that way. Nautilus keeps them in dconf, a single
-binary database shared by the whole desktop, so there is no file to symlink.
-`nautilus/dconf.ini` holds them as a keyfile instead and `install.sh` applies it
-with `dconf load /`, which merges — it writes the keys in the file and leaves
-the rest of the database alone, so it is safe to re-run and re-running it is how
-you undo a preference changed by accident. What it sets: folders open as a list
-rather than a grid of icons, and the GTK file dialogs show hidden files and sort
-by date modified, newest first.
-
-The keyfile is curated rather than dumped — only keys that actually differ from
-their GSettings schema defaults, so it reads as a list of decisions. Window
-geometry and a stale column-order list left over from an older Nautilus are
-deliberately not in it.
-
-Full write-up, including how to check whether a setting you just changed is
-worth adding: `nautilus/README.md`.
+The few apps that still draw GTK's own dialog get its sidebar bookmarks and
+settings from the `gtk` stow package: `~/.config/gtk-3.0/bookmarks` is a stow
+symlink, and `gtk/dconf.ini` is loaded with `dconf load /` (hidden files shown,
+newest first). `gtk/README.md` has the details.
 
 ---
 
@@ -746,7 +740,7 @@ standard categories under their headings, in CLDR order. Typing filters on the
 CLDR search keywords as well as the names, so
 `lol` finds 😂 and `hi` finds 👋, neither of which says so in its name; the
 arrows walk the grid and Return picks. Choosing one copies it, closes the panel
-and pastes it into whatever had focus, which is section 15 below.
+and pastes it into whatever had focus, which is section 14 below.
 
 `super+E` used to open walker on elephant's `symbols` provider, and ordering is
 why it stopped. That provider sorts by name, so an empty query opened on "1st
@@ -755,7 +749,7 @@ everybody does, with no shape to the list at all. elephant had no ordering knob
 to turn, and walker's list was flat and could not have carried the headings even
 if it had. The picker outlived both of them; what did not survive is the rest of
 that provider, the arrows and the maths and the currency signs, which went when
-walker did (section 15). They were never emoji and never belonged in this grid,
+walker did (section 14). They were never emoji and never belonged in this grid,
 and nothing has asked for them back.
 
 The dataset is generated rather than written: `scripts/gen-emoji-data.py` builds
@@ -1016,7 +1010,7 @@ because notifications say more than their app name does:
   on the file that listing already decoded into `~/.cache/quickshell/clipboard`
   for the thumbnail, so nothing has to be written out again to open it. Return
   there stays paste — the entry back onto the clipboard and into the window you
-  came from, per section 15 — because that is what the history is opened for,
+  came from, per section 14 — because that is what the history is opened for,
   and `ctrl+o` is the exception rather than the other way round.
 - **Everything else anonymous.** A `notify-send` typed at a prompt, or a tool
   that shells out to one without naming itself (`gh-dash`, through the beeep
@@ -1158,7 +1152,7 @@ into this repo. Only `config.toml` is tracked.
 
 One of those plugins is ours — [herdr-clone-layout](https://github.com/danilolucasmd/herdr-clone-layout),
 installed by `install.sh` with `herdr plugin install
-danilolucasmd/herdr-clone-layout --yes` (section 13). Every new workspace or
+danilolucasmd/herdr-clone-layout --yes` (section 12). Every new workspace or
 worktree opens with the tab and pane geometry of the one it was created from. It
 needs `jq`, which is in the pacman list.
 
@@ -1221,22 +1215,7 @@ To drop the plugin: `claude plugin uninstall caveman@caveman`, `claude plugin ma
 
 ---
 
-## 9. Nautilus Video Previews (NVIDIA)
-
-Fully automated by `install.sh` — nothing to do by hand. Noted here because the
-failure is baffling if the override ever goes missing.
-
-Pressing <kbd>Space</kbd> on a video in Nautilus opens **sushi**, whose GL video
-sink (`gtkglsink`) is broken on NVIDIA: it either errors with "Failed to
-initialize OpenGL with Gtk" or renders a solid dark green rectangle. The `dbus`
-stow package ships a D-Bus activation override setting
-`SUSHI_USE_GST_GTKSINK=1`, which forces the working software sink.
-
-Full write-up, including how to verify it: `dbus/README.md`.
-
----
-
-## 10. Btrfs Snapshots
+## 9. Btrfs Snapshots
 
 This is how the system recovers itself. `install.sh` sets up snapper, snap-pac
 and Limine so that every meaningful change to `/` leaves a restore point, and so
@@ -1472,7 +1451,7 @@ was never doing anything. Where GRUB is real, it stays and keeps working.
 
 ---
 
-## 11. Cedilla
+## 10. Cedilla
 
 `'` + `c` gives ç rather than ć on the us-intl layout. Two pieces make that happen.
 
@@ -1482,7 +1461,7 @@ The compose table is `xcompose/.XCompose`. It includes the locale's stock table 
 
 ---
 
-## 12. Manual Development Toolchains
+## 11. Manual Development Toolchains
 
 `.zshrc` puts these on `PATH`, but nothing installs them — they are large,
 versioned by project, and better managed by their own tooling:
@@ -1496,7 +1475,7 @@ them.
 
 ---
 
-## 13. Our Own Projects
+## 12. Our Own Projects
 
 Three of the tools this setup depends on are ours. `install.sh` installs all
 three **from GitHub over HTTPS**, not from `~/Code` — a fresh machine has no
@@ -1542,7 +1521,7 @@ Details that are easy to get wrong:
 
 ---
 
-## 14. Keyboard Remapping (kanata)
+## 13. Keyboard Remapping (kanata)
 
 `kanata` remaps the **laptop's built-in keyboard only**, porting the ergonomics
 of the Lily58 (`~/Code/lily58`) onto it. External keyboards -- the Lily58 over
@@ -1582,7 +1561,7 @@ AltGr, which the `us,intl` secondary layout uses for accented characters.
 
 ---
 
-## 15. The Launcher
+## 14. The Launcher
 
 `super+SPACE` opens the launcher, `super+V` opens it already switched to the
 clipboard history, and `super+shift+/` opens the keybind sheet. All three are
@@ -1762,7 +1741,7 @@ produce something else.
 
 ---
 
-## 16. `copy` from a pipe
+## 15. `copy` from a pipe
 
 `copy` is the shell end of all this: a zsh function in `.zshrc` that puts stdin,
 or its arguments, on the clipboard through `wl-copy --trim-newline`. It was an
@@ -1797,11 +1776,11 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
 
 ---
 
-## 17. General Notes
+## 16. General Notes
 
 - `install.sh` is safe to re-run
 - System-level dotfiles (`sddm`) are stowed with `sudo stow -t /`
-- `dbus`, `nautilus`, `panels`, `kanata`, `claude`, `caveman`, `herdr` and
+- `dbus`, `gtk`, `panels`, `kanata`, `claude`, `caveman`, `herdr` and
   `qutebrowser` are stowed with `--no-folding`, everything else plainly
 - `webapps/` and `snapshots/` are not stow packages at all -- the first is a
   generator, the second a set of curated `/etc` files `install.sh` copies
@@ -1819,8 +1798,8 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
   when the last one is unmounted. <kbd>M</kbd> opens the mount manager
   (`mount.yazi`, pinned in `yazi/.config/yazi/package.toml`) to unmount or
   eject one before pulling it; the plugin itself is fetched by `ya pkg
-  install` and not committed. <kbd>g</kbd> <kbd>p</kbd> goes to phones and
-  network shares mounted through gvfs
+  install` and not committed. <kbd>g</kbd> <kbd>p</kbd> mounts a plugged-in
+  phone over MTP and goes to it (`yazi/.config/yazi/phone.sh`)
 - File dialogs open yazi: Brave's upload and save prompts, and those of most
   GTK and Electron apps, go through the desktop portal, which `portal/` points
   at `xdg-desktop-portal-termfilechooser`. It opens yazi in a floating ghostty
@@ -1837,7 +1816,8 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
   machine: `post-install.sh` runs `nas-setup`, which writes it root-only to
   `/etc/samba/credentials/pinas`. Run `nas-setup` again to change the password
 - Video opens in mpv everywhere: `install.sh` makes it the xdg handler for
-  every `video/*` type its desktop file claims, which covers Nautilus, and
+  every `video/*` type its desktop file claims, which covers anything that
+  xdg-opens a video, and
   yazi's `play` opener calls it directly so a multi-file selection becomes a
   playlist. `mpv-mpris` puts it in the bar's media module. Its settings are the
   `mpv` stow package, empty for now; to keep a tweak made in a running window, quit it with
@@ -1894,7 +1874,7 @@ Brave's own.
 `mako` and `dunst` belong on that list too, but `install.sh` removes them itself
 -- they would otherwise steal the notification bus name from quickshell at
 login, see section 6. `grub-btrfs` and `grub` are the same case, removed by
-`install.sh` -- see section 10 for why they were never doing anything.
+`install.sh` -- see section 9 for why they were never doing anything.
 
 Fingerprint unlock was here and is gone: it made fresh installs fail in ways the
 reader was never worth. A machine that ran the old `install.sh` still has the

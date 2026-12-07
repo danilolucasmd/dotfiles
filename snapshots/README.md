@@ -5,7 +5,7 @@ into place, plus the reasoning behind the numbers in them.
 
 They are copied rather than symlinked because snapper rewrites its own config
 file whenever anything calls `set-config`, and a symlink would point that write
-straight into this repo. `nautilus/dconf.ini` exists for the same class of
+straight into this repo. `gtk/dconf.ini` exists for the same class of
 reason.
 
 | File | Installed to | Owned by |

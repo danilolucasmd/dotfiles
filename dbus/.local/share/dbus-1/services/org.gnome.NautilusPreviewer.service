@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.gnome.NautilusPreviewer
-Exec=/usr/bin/env SUSHI_USE_GST_GTKSINK=1 /usr/lib/org.gnome.NautilusPreviewer

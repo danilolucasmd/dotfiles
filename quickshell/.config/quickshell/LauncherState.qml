@@ -251,8 +251,8 @@ Singleton {
 			// No class means Hyprland does not count this among its clients,
 			// and `hyprctl clients` is the honest definition of "a window":
 			// the toplevel list also carries things nobody can switch to --
-			// Nautilus' preview helper, the invisible surface wl-copy holds the
-			// selection with -- and a switcher that offered those would be
+			// the invisible surface wl-copy holds the selection with, for one --
+			// and a switcher that offered those would be
 			// listing the desktop's plumbing. Populated by the
 			// `refreshToplevels` on entering this mode, below.
 			const cls = top.lastIpcObject?.class ?? "";

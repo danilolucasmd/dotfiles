@@ -6,7 +6,7 @@
 #
 # Run through sh so $HOME expands: udiskie splits this with shlex and runs it
 # directly, without a shell. The hook fires for every udisks2 mount, so a drive
-# mounted by hand (M in yazi, Nautilus) gets the link too.
+# mounted by hand (M in yazi) gets the link too.
 program_options:
   automount: true
   notify: true

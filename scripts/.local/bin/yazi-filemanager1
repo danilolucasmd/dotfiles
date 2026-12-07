@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""org.freedesktop.FileManager1 for yazi.
+
+This is the D-Bus interface apps use for "Show in folder" (Brave's downloads,
+OrcaSlicer after an export, Chromium-based apps in general). Nautilus used to
+answer it; this answers it with yazi in a new ghostty window. Given a file,
+yazi opens the folder around it with the file highlighted, which is exactly
+what ShowItems asks for, so items and folders are both just yazi's arguments.
+
+Started on demand by D-Bus (dbus/.local/share/dbus-1/services/
+org.freedesktop.FileManager1.service) and kept running after, as Nautilus did,
+so the next call costs nothing.
+"""
+
+import subprocess
+from urllib.parse import unquote, urlparse
+
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib  # noqa: E402
+
+NAME = "org.freedesktop.FileManager1"
+PATH = "/org/freedesktop/FileManager1"
+XML = """
+<node>
+  <interface name="org.freedesktop.FileManager1">
+    <method name="ShowFolders">
+      <arg type="as" name="URIs" direction="in"/>
+      <arg type="s" name="StartupId" direction="in"/>
+    </method>
+    <method name="ShowItems">
+      <arg type="as" name="URIs" direction="in"/>
+      <arg type="s" name="StartupId" direction="in"/>
+    </method>
+    <method name="ShowItemProperties">
+      <arg type="as" name="URIs" direction="in"/>
+      <arg type="s" name="StartupId" direction="in"/>
+    </method>
+  </interface>
+</node>
+"""
+
+
+def to_path(uri):
+    if uri.startswith("file://"):
+        return unquote(urlparse(uri).path)
+    return uri
+
+
+def on_call(conn, sender, path, iface, method, params, invocation):
+    uris, _startup = params.unpack()
+    paths = [to_path(u) for u in uris]
+    if paths:
+        # One window, one tab per path: yazi takes several entries and opens
+        # each in its own tab. Detached so the window outlives nothing here.
+        subprocess.Popen(
+            ["ghostty", "-e", "yazi", *paths],
+            start_new_session=True,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    invocation.return_value(None)
+
+
+def on_bus(conn, name):
+    info = Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0]
+    conn.register_object(PATH, info, on_call, None, None)
+
+
+loop = GLib.MainLoop()
+Gio.bus_own_name(
+    Gio.BusType.SESSION,
+    NAME,
+    Gio.BusNameOwnerFlags.NONE,
+    on_bus,
+    None,
+    lambda *_: loop.quit(),
+)
+loop.run()
