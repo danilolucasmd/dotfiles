@@ -90,6 +90,10 @@ hl.on("hyprland.start", function()
     -- Proton VPN helper). Without one running, anything that asks for
     -- privileges gets no dialog and simply fails.
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
+    -- Mounts USB sticks and SD cards the moment they are plugged in, and links
+    -- them as ~/USB while they are. Nautilus only automounts while it is
+    -- running; this does it always. Settings are in udiskie/config.yml.
+    hl.exec_cmd("udiskie")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("qs")

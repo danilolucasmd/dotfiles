@@ -666,6 +666,7 @@ pac \
   nautilus \
   sushi \
   gvfs-mtp \
+  udiskie \
   video-trimmer \
   adw-gtk-theme \
   qt5ct \
@@ -1313,7 +1314,7 @@ sudo stow -t / sddm
 echo "==> Applying user dotfiles"
 resolve_stow_conflicts \
   btop fastfetch ghostty git hypr lazygit mpv nvim scripts sounds \
-  quickshell tensaku wallpapers wireplumber xcompose yazi zathura zsh
+  quickshell tensaku udiskie wallpapers wireplumber xcompose yazi zathura zsh
 stow \
   btop \
   fastfetch \
@@ -1327,6 +1328,7 @@ stow \
   sounds \
   quickshell \
   tensaku \
+  udiskie \
   wallpapers \
   wireplumber \
   xcompose \

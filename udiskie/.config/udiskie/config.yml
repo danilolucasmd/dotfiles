@@ -1,0 +1,14 @@
+# udiskie is started by hyprland.lua and mounts USB sticks and SD cards as soon
+# as they are plugged in, through udisks2 to /run/media/$USER. udisks2 has no
+# setting for that path, so usb-link puts a ~/USB link to it in home while a
+# drive is mounted and takes it away when the last one goes, instead of
+# leaving a link there that dangles whenever nothing is plugged in.
+#
+# Run through sh so $HOME expands: udiskie splits this with shlex and runs it
+# directly, without a shell. The hook fires for every udisks2 mount, so a drive
+# mounted by hand (M in yazi, Nautilus) gets the link too.
+program_options:
+  automount: true
+  notify: true
+  tray: false
+  event_hook: sh -c '"$HOME/.config/udiskie/usb-link"'

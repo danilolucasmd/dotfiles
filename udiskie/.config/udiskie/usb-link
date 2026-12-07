@@ -1,0 +1,12 @@
+#!/bin/sh
+# Called by udiskie on every mount event (see config.yml). Rather than trust the
+# event name, it looks at what is mounted now: ~/USB exists exactly while
+# something is mounted under /run/media/$USER.
+media="/run/media/$USER"
+link="$HOME/USB"
+
+if findmnt -rn -o TARGET | grep -q "^$media/"; then
+	ln -sfn "$media" "$link"
+elif [ -L "$link" ]; then
+	rm "$link"
+fi

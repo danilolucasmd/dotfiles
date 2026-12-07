@@ -1810,11 +1810,16 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
 - <kbd>y</kbd> in yazi also puts the yanked files on the system clipboard as
   files (`yazi/.config/yazi/copy-files.sh`), so <kbd>Ctrl</kbd>+<kbd>V</kbd> in a
   browser attaches them: a photo or document straight into WhatsApp.
-- Drives in yazi: <kbd>M</kbd> opens the mount manager (`mount.yazi`, pinned in
-  `yazi/.config/yazi/package.toml`) to mount, unmount or eject a USB stick or
-  SD card, <kbd>g</kbd> <kbd>m</kbd> goes to the mounted drives and
-  <kbd>g</kbd> <kbd>p</kbd> to phones and network shares mounted through gvfs.
-  The plugin itself is fetched by `ya pkg install` and not committed
+- Drives in yazi: USB sticks and SD cards mount themselves when plugged in
+  (`udiskie`, started by `hyprland.lua`) and appear in `~/USB` under their
+  label, where <kbd>g</kbd> <kbd>m</kbd> also goes. udisks2 can only mount
+  under `/run/media/$USER`, so `~/USB` is a symlink to it that
+  `udiskie/.config/udiskie/usb-link` adds while a drive is mounted and removes
+  when the last one is unmounted. <kbd>M</kbd> opens the mount manager
+  (`mount.yazi`, pinned in `yazi/.config/yazi/package.toml`) to unmount or
+  eject one before pulling it; the plugin itself is fetched by `ya pkg
+  install` and not committed. <kbd>g</kbd> <kbd>p</kbd> goes to phones and
+  network shares mounted through gvfs
 - The NAS (pinas, a Raspberry Pi running OpenMediaVault) is mounted at `~/NAS`
   by a systemd automount that `install.sh` writes into `/etc/fstab`, so it is an
   ordinary folder to yazi and everything else; <kbd>g</kbd> <kbd>n</kbd> goes
