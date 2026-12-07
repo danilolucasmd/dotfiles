@@ -1100,9 +1100,10 @@ echo "==> Installing AUR packages"
 # doing nothing but confusing the reader.
 #
 # What is left is genuinely AUR: our own tools, the repackaged proprietary
-# ones, and three that still compile -- rtl8188gu-dkms-git because a kernel
-# module has to be built against the running kernel, tensaku and wifitui
-# because neither has a -bin variant. README section 10 has the accounting.
+# ones, and four that still compile -- rtl8188gu-dkms-git because a kernel
+# module has to be built against the running kernel, tensaku, wifitui and
+# xdg-desktop-portal-termfilechooser because none has a -bin variant. README
+# section 10 has the accounting.
 aur_packages=(
   rtl8188gu-dkms-git
   herdr-bin
@@ -1113,6 +1114,7 @@ aur_packages=(
   brave-bin
   orca-slicer-bin
   wifitui
+  xdg-desktop-portal-termfilechooser # the yazi file picker; see portal/
   docker-desktop
   kanata-bin
   tensaku # the screenshot annotation editor clicking a screenshot notification opens
@@ -1314,7 +1316,7 @@ sudo stow -t / sddm
 echo "==> Applying user dotfiles"
 resolve_stow_conflicts \
   btop fastfetch ghostty git hypr lazygit mpv nvim scripts sounds \
-  quickshell tensaku udiskie wallpapers wireplumber xcompose yazi zathura zsh
+  portal quickshell tensaku udiskie wallpapers wireplumber xcompose yazi zathura zsh
 stow \
   btop \
   fastfetch \
@@ -1324,6 +1326,7 @@ stow \
   lazygit \
   mpv \
   nvim \
+  portal \
   scripts \
   sounds \
   quickshell \

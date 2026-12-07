@@ -6,6 +6,13 @@
 # the files. yazi's own yank is kept, so p still pastes them inside yazi.
 [mgr]
 prepend_keymap = [
+	# Esc does its usual job (leave visual mode, clear the selection), and in the
+	# file picker that Brave and other apps open (portal/, which sets
+	# YAZI_PICKER) it also cancels the dialog, as Esc does in any other one.
+	# Quitting writes no choice, so the app sees a cancel, same as q. A plugin
+	# rather than `shell -- ya emit quit`: the shell command is itself a running
+	# task when the quit lands, and yazi flashed its "unfinished tasks" prompt.
+	{ on = "<Esc>", run = "plugin picker-esc", desc = "Escape, or cancel the file picker" },
 	{ on = "y", run = [ "yank", "shell -- ~/.config/yazi/copy-files.sh %s" ], desc = "Yank, and copy the files to the clipboard" },
 	# Drives, the part of Nautilus's sidebar yazi has no place for. mount.yazi
 	# (pinned in package.toml) lists every disk through lsblk and mounts, unmounts

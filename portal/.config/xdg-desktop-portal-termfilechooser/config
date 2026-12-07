@@ -1,0 +1,22 @@
+; Open and save dialogs, routed here by ../xdg-desktop-portal/hyprland-portals.conf.
+; yazi-picker.sh (next to this file, found before the package's own wrappers)
+; runs yazi in $TERMCMD: Enter on a file picks it, q or Esc cancels (YAZI_PICKER
+; is what makes Esc do that; see yazi/.config/yazi/keymap.toml). When saving,
+; yazi starts with the last folder highlighted: Enter on a folder saves into
+; it, Enter on a file saves beside it, never over it.
+;
+; create_help_file=0 drops the portal's placeholder, a file of instructions it
+; would otherwise write under the suggested name for you to press Enter on.
+; yazi-picker.sh makes it unnecessary, and it only confused.
+;
+; The class is what hyprland.lua matches to float and centre the window; its
+; own class also makes ghostty start it as a separate instance, so a picker
+; never lands as a tab in a terminal that is already open.
+[filechooser]
+cmd=yazi-picker.sh
+create_help_file=0
+default_dir=$HOME/Downloads
+env=TERMCMD=ghostty --class=dev.dotfiles.filechooser --title=yazi -e
+env=YAZI_PICKER=1
+open_mode=suggested
+save_mode=last

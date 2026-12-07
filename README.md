@@ -1426,8 +1426,9 @@ the wall clock they own:
 - **`rtl8188gu-dkms-git`** — a kernel module, so DKMS compiles it against the
   running kernel and will do so again on every kernel upgrade. Unavoidable by
   construction; there is nothing to prebuild.
-- **`tensaku`** (Rust) and **`wifitui`** (Go) — no `-bin` variant exists in the
-  AUR for either.
+- **`tensaku`** (Rust), **`wifitui`** (Go) and
+  **`xdg-desktop-portal-termfilechooser`** (C, a few seconds): no `-bin`
+  variant exists in the AUR for any of them.
 
 Everything else that used to compile no longer does. `ghostty`, `btop`,
 `bluetui` and `wiremix` all landed in `[extra]` and moved to the pacman list —
@@ -1820,6 +1821,14 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
   eject one before pulling it; the plugin itself is fetched by `ya pkg
   install` and not committed. <kbd>g</kbd> <kbd>p</kbd> goes to phones and
   network shares mounted through gvfs
+- File dialogs open yazi: Brave's upload and save prompts, and those of most
+  GTK and Electron apps, go through the desktop portal, which `portal/` points
+  at `xdg-desktop-portal-termfilechooser`. It opens yazi in a floating ghostty
+  window; <kbd>Enter</kbd> on a file picks it and <kbd>q</kbd> or <kbd>Esc</kbd> cancels. When
+  saving, yazi starts with the last folder saved to highlighted:
+  <kbd>Enter</kbd> on a folder saves into it, and <kbd>Enter</kbd> on a file
+  saves beside it under the suggested name, never over it (`yazi-picker.sh`). Apps that draw their own dialog, like
+  Steam, are unaffected
 - The NAS (pinas, a Raspberry Pi running OpenMediaVault) is mounted at `~/NAS`
   by a systemd automount that `install.sh` writes into `/etc/fstab`, so it is an
   ordinary folder to yazi and everything else; <kbd>g</kbd> <kbd>n</kbd> goes

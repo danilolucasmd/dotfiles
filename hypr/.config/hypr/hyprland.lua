@@ -507,3 +507,14 @@ hl.window_rule({
     float = true,
     center = true,
 })
+
+-- The yazi file picker that Brave and other apps open for uploads and saves
+-- (portal/.config/xdg-desktop-portal-termfilechooser). A dialog, so it floats
+-- over the app that asked rather than reflowing the workspace around itself.
+hl.window_rule({
+    name = "filechooser-float",
+    match = { class = "^(dev\\.dotfiles\\.filechooser)$" },
+    float = true,
+    center = true,
+    size = "(monitor_w*0.6) (monitor_h*0.7)",
+})

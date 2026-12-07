@@ -13,5 +13,7 @@ __pycache__/
 # .git/info/exclude, which is local to one clone and does not travel.
 /.claude/RESUME.md
 
-# yazi plugins are fetched by `ya pkg install` from package.toml, which pins them
-yazi/.config/yazi/plugins/
+# yazi plugins are fetched by `ya pkg install` from package.toml, which pins them,
+# except the ones written here
+yazi/.config/yazi/plugins/*
+!yazi/.config/yazi/plugins/picker-esc.yazi/
