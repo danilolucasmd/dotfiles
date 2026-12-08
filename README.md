@@ -1815,6 +1815,10 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
   eject one before pulling it; the plugin itself is fetched by `ya pkg
   install` and not committed. <kbd>g</kbd> <kbd>p</kbd> mounts a plugged-in
   phone over MTP and goes to it (`yazi/.config/yazi/phone.sh`)
+- <kbd>c</kbd> <kbd>p</kbd> in yazi sends the selected files, or the hovered
+  one, to the phone over KDE Connect, landing in its Downloads with no cable
+  (`yazi/.config/yazi/send-phone.sh`). It goes to the first paired device that
+  is reachable and reports back with a notification
 - File dialogs open yazi: Brave's upload and save prompts, and those of most
   GTK and Electron apps, go through the desktop portal, which `portal/` points
   at `xdg-desktop-portal-termfilechooser`. It opens yazi in a floating ghostty

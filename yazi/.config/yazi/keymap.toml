@@ -26,4 +26,8 @@ prepend_keymap = [
 	{ on = [ "g", "m" ], run = 'shell -- ya emit cd "/run/media/$USER"', desc = "Go to mounted drives" },
 	{ on = [ "g", "p" ], run = "shell -- ~/.config/yazi/phone.sh", desc = "Go to the phone, mounting it first" },
 	{ on = [ "g", "n" ], run = 'shell -- ya emit cd "$HOME/NAS"', desc = "Go to the NAS" },
+	# Under c, the preset's copy prefix, since this is a copy too: to the phone,
+	# over KDE Connect rather than the cable g p needs. send-phone.sh picks the
+	# device and reports back with a notification.
+	{ on = [ "c", "p" ], run = "shell -- ~/.config/yazi/send-phone.sh %s", desc = "Send the files to the phone (KDE Connect)" },
 ]
