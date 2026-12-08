@@ -1140,13 +1140,12 @@ integrated with it went with it:
 
 Ctrl+` gives herdr a terminal pane in the style of VS Code's integrated
 terminal. The first press splits the top-left pane of the current tab and opens
-a shell below it, in that pane's directory; a press from elsewhere focuses the
-terminal; a press from inside the terminal closes it. herdr cannot hide a pane,
-so closing really closes it and the shell goes with it. The terminal is found
+a shell below it, in that pane's directory; the next press closes it, whichever
+pane has focus. herdr cannot hide a pane, so closing really closes it and the
+shell goes with it. The terminal is found
 again by its pane label (`terminal`) rather than a remembered ID, so every tab
 gets its own and it survives a herdr restart. The logic is `scripts/.local/bin/herdr-terminal`,
-bound as a `type = "shell"` command; it focuses the terminal through the socket
-API's `pane.focus`, because the CLI's `herdr pane focus` only steps by direction.
+bound as a `type = "shell"` command.
 On the us intl layout ` is a dead key and Ctrl+` never leaves the terminal, so
 ghostty binds the physical key and sends herdr the sequence it gets on plain us.
 
