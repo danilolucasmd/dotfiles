@@ -64,3 +64,12 @@ key = "alt+>"
 type = "shell"
 command = "herdr pane resize --direction down --current"
 description = "Resize pane split down"
+
+# Ctrl+` toggles a terminal pane under the left pane, VS Code style: opens it
+# on the first press, focuses it if it is open but elsewhere, closes it if it is
+# focused. The logic lives in scripts/.local/bin/herdr-terminal.
+[[keys.command]]
+key = "ctrl+backtick"
+type = "shell"
+command = "herdr-terminal"
+description = "Toggle terminal under the left pane"

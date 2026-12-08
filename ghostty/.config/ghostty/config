@@ -61,6 +61,11 @@ keybind = ctrl+v=paste_from_clipboard
 # Forward a raw Ctrl+V (0x16) to the running app so Claude Code's
 # clipboard image-paste (via wl-paste) can trigger.
 keybind = ctrl+shift+v=text:\x16
+# Ctrl+` toggles herdr's terminal pane, but on the us intl layout ` is a dead
+# key, so the chord composes into nothing and herdr never sees it. Bind the
+# physical key instead and send the kitty-protocol encoding of Ctrl+` (96 is
+# the codepoint of `, 5 is ctrl) that herdr receives on the plain us layout.
+keybind = ctrl+backquote=csi:96;5u
 
 # Notifications
 desktop-notifications = true
