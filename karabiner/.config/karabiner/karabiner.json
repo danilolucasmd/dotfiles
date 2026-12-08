@@ -4,7 +4,7 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Ghostty only: Cmd+HJKL/1-9 => hyper (Cmd+Shift+Ctrl+Option); Cmd+,/. => Cmd+Ctrl (horizontal resize); Cmd+Shift+,/. => Cmd+Ctrl+Shift (vertical resize)",
+                        "description": "Ghostty only: Cmd+HJKL/1-9/F => hyper (Cmd+Shift+Ctrl+Option); Cmd+,/. => Cmd+Ctrl (horizontal resize); Cmd+Shift+,/. => Cmd+Ctrl+Shift (vertical resize)",
                         "manipulators": [
                             {
                                 "conditions": [
@@ -248,6 +248,25 @@
                                 "to": [
                                     {
                                         "key_code": "9",
+                                        "modifiers": ["left_command", "left_shift", "left_control", "left_option"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": ["^com\\.mitchellh\\.ghostty$"],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "f",
+                                    "modifiers": { "mandatory": ["left_command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "f",
                                         "modifiers": ["left_command", "left_shift", "left_control", "left_option"]
                                     }
                                 ],

@@ -36,6 +36,10 @@ navigate_pane_down = "down"
 # Ghostty. herdr requires the full 1..9 range for indexed actions, so cmd+6-9 just
 # do nothing until those tabs exist.
 switch_tab = ["prefix+1..9", "cmd+shift+ctrl+alt+1..9"]
+# Zoom the focused pane to fill the tab with Cmd+F (direct chord), alongside the
+# default prefix+z; press again to restore. Karabiner remaps Cmd+F -> the full
+# hyper combo in Ghostty, like Cmd+hjkl.
+zoom = ["prefix+z", "cmd+shift+ctrl+alt+f"]
 # Workspace picker on prefix+s (was prefix+w); settings moved to prefix+.
 # (was prefix+s). prefix+w is left unbound.
 workspace_picker = "prefix+s"
