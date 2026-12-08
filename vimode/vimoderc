@@ -58,6 +58,7 @@ map N performBackwardsFind
 map j scrollDown
 map k scrollUp
 map h scrollLeft
+map l scrollRight
 map <c-d> scrollPageDown
 map <c-u> scrollPageUp
 map gg scrollToTop
@@ -70,7 +71,6 @@ map s focusScrollable
 # listed as you type), O does it in a new tab, as in qutebrowser.
 map o open
 # l as in the browser's Ctrl+L: the page's URL filled in and selected.
-map l editUrl
 # Ctrl+L itself too: unlike Ctrl+T, Brave lets the page have it first.
 map <c-l> editUrl
 map O openInNewTab
