@@ -2,7 +2,7 @@
   {
     "plugin_id": "herdr-clone-layout",
     "name": "Clone Layout",
-    "version": "0.8.0",
+    "version": "0.10.0",
     "min_herdr_version": "0.7.0",
     "description": "Every new workspace/worktree inherits the tab + pane-split geometry of the workspace you were just in (geometry only — panes open as bare shells).",
     "manifest_path": "/Users/ddias/Code/herdr-clone-layout/herdr-plugin.toml",
@@ -58,7 +58,7 @@
         "title": "clone layout",
         "placement": "popup",
         "width": 66,
-        "height": 16,
+        "height": 18,
         "command": [
           "sh",
           "bin/clone-layout-dialog"
