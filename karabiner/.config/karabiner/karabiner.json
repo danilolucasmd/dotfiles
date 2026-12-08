@@ -1670,7 +1670,8 @@
                                             "^co\\.zeit\\.hyper$",
                                             "^org\\.virtualbox\\.app\\.VirtualBoxVM$",
                                             "^com\\.microsoft\\.rdc\\.macos$",
-                                            "^tv\\.parsec\\.www$"
+                                            "^tv\\.parsec\\.www$",
+                                            "^com\\.google\\.Chrome$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -1775,7 +1776,6 @@
                                             "^org\\.mozilla\\.firefoxdeveloperedition$",
                                             "^org\\.mozilla\\.nightly$",
                                             "^com\\.microsoft\\.Edge",
-                                            "^com\\.google\\.Chrome$",
                                             "^com\\.brave\\.Browser$",
                                             "^com\\.apple\\.Safari$"
                                         ],
