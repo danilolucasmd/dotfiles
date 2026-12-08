@@ -1138,16 +1138,11 @@ integrated with it went with it:
   plus two that rang the pane tty directly — are all removed. herdr tracks agent
   panes natively.
 
-Ctrl+` gives herdr a terminal pane in the style of VS Code's integrated
-terminal. The first press splits the top-left pane of the current tab and opens
-a shell below it, in that pane's directory; the next press closes it, whichever
-pane has focus. herdr cannot hide a pane, so closing really closes it and the
-shell goes with it. The terminal is found
-again by its pane label (`terminal`) rather than a remembered ID, so every tab
-gets its own and it survives a herdr restart. The logic is `scripts/.local/bin/herdr-terminal`,
-bound as a `type = "shell"` command.
-On the us intl layout ` is a dead key and Ctrl+` never leaves the terminal, so
-ghostty binds the physical key and sends herdr the sequence it gets on plain us.
+Ctrl+` toggles a terminal pane under the left pane, VS Code style, through
+our [herdr-terminal](https://github.com/danilolucasmd/herdr-terminal) plugin
+(see below). On the us intl layout ` is a dead key and Ctrl+` never leaves the
+terminal, so ghostty binds the physical key and sends herdr the sequence it gets
+on plain us.
 
 herdr's own Claude Code integration is installed by `install.sh` with
 `herdr integration install claude`. It writes
@@ -1161,11 +1156,18 @@ The `SessionStart` hook entry that calls it *is* tracked, in
 plugins in there, and a folded `~/.config/herdr` symlink would write all of that
 into this repo. Only `config.toml` is tracked.
 
-One of those plugins is ours — [herdr-clone-layout](https://github.com/danilolucasmd/herdr-clone-layout),
+Two of those plugins are ours. One is [herdr-clone-layout](https://github.com/danilolucasmd/herdr-clone-layout),
 installed by `install.sh` with `herdr plugin install
 danilolucasmd/herdr-clone-layout --yes` (section 12). Every new workspace or
 worktree opens with the tab and pane geometry of the one it was created from. It
 needs `jq`, which is in the pacman list.
+
+The other is [herdr-terminal](https://github.com/danilolucasmd/herdr-terminal),
+installed the same way with `herdr plugin install danilolucasmd/herdr-terminal
+--yes`. Ctrl+` splits the top-left pane of the current tab and opens a shell
+below it, in that pane's directory; the next press closes it, whichever pane has
+focus. herdr cannot hide a pane, so closing really closes it and the shell goes
+with it. It also needs `jq`.
 
 ---
 
@@ -1488,8 +1490,8 @@ them.
 
 ## 12. Our Own Projects
 
-Three of the tools this setup depends on are ours. `install.sh` installs all
-three **from GitHub over HTTPS**, not from `~/Code` — a fresh machine has no
+Four of the tools this setup depends on are ours. `install.sh` installs all
+four **from GitHub over HTTPS**, not from `~/Code` — a fresh machine has no
 checkouts, and the 1Password SSH agent is not signed in that early in the run.
 So none of them starts out as a development install:
 
@@ -1498,6 +1500,7 @@ So none of them starts out as a development install:
 | [buds-tui](https://github.com/danilolucasmd/buds-tui) | `uv tool install --python /usr/bin/python3 git+https://…` | `uv tool install --force --python /usr/bin/python3 --editable ~/Code/buds-tui` |
 | [pkg](https://github.com/danilolucasmd/pkg) | its own installer, `curl … \| sh` | `cargo install --path ~/Code/pkg --root ~/.local` |
 | [herdr-clone-layout](https://github.com/danilolucasmd/herdr-clone-layout) | `herdr plugin install danilolucasmd/herdr-clone-layout --yes` | `herdr plugin link ~/Code/herdr-clone-layout` |
+| [herdr-terminal](https://github.com/danilolucasmd/herdr-terminal) | `herdr plugin install danilolucasmd/herdr-terminal --yes` | `herdr plugin link ~/Code/herdr-terminal` |
 
 Details that are easy to get wrong:
 

@@ -1487,6 +1487,12 @@ if command -v herdr >/dev/null 2>&1; then
   # running server.
   try "herdr clone-layout plugin" herdr plugin install \
     danilolucasmd/herdr-clone-layout --yes
+
+  # Also ours: Ctrl+` toggles a shell pane under the left pane of the current
+  # tab. Same story as above, `herdr plugin link ~/Code/herdr-terminal` for
+  # development.
+  try "herdr terminal plugin" herdr plugin install \
+    danilolucasmd/herdr-terminal --yes
 else
   skip "herdr Claude integration and plugins (herdr is not installed)"
 fi
