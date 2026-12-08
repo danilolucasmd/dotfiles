@@ -31,6 +31,10 @@ navigate_pane_down = "down"
 # herdr requires the full 1..9 range for indexed actions, so alt+6-9 just do
 # nothing until those tabs exist.
 switch_tab = ["prefix+1..9", "alt+1..9"]
+# Zoom the focused pane to fill the tab with Alt+f (direct chord), alongside the
+# default prefix+z; press again to restore. This takes Alt+f from the shell,
+# where readline and zsh use it for forward-word.
+zoom = ["prefix+z", "alt+f"]
 # Workspace picker on prefix+s (was prefix+w); settings moved to prefix+.
 # (was prefix+s). prefix+w is left unbound.
 workspace_picker = "prefix+s"
