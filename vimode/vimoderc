@@ -64,6 +64,7 @@ map gg scrollToTop
 map G scrollToBottom
 map zH scrollToLeft
 map zL scrollToRight
+map s focusScrollable
 
 # History and the address. o opens a URL or searches (bookmarks and history
 # listed as you type), O does it in a new tab, as in qutebrowser.
