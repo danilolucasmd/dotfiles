@@ -1167,7 +1167,8 @@ installed the same way with `herdr plugin install danilolucasmd/herdr-terminal
 --yes`. Ctrl+` splits the top-left pane of the current tab and opens a shell
 below it, in that pane's directory; the next press closes it, whichever pane has
 focus. herdr cannot hide a pane, so closing really closes it and the shell goes
-with it. It also needs `jq`.
+with it. It also needs `jq`. herdr ignores key bindings in a plugin manifest, so
+the Ctrl+` bind is ours, in `config.toml`.
 
 ---
 

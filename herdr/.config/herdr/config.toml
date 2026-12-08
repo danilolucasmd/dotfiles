@@ -68,3 +68,11 @@ key = "alt+>"
 type = "shell"
 command = "herdr pane resize --direction down --current"
 description = "Resize pane split down"
+
+# Ctrl+` toggles the herdr-terminal plugin's shell pane under the left pane.
+# herdr ignores [[keys.command]] in a plugin manifest, so the bind lives here.
+[[keys.command]]
+key = "ctrl+backtick"
+type = "plugin_action"
+command = "herdr-terminal.toggle"
+description = "Toggle terminal under the left pane"
