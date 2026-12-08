@@ -22,3 +22,8 @@ keybind = ctrl+backspace=text:\x1b\x7f
 # is identical everywhere: a newline in Claude Code and nvim, submit in zsh.
 keybind = ctrl+enter=text:\n
 keybind = shift+enter=text:\n
+# Ctrl+` toggles herdr's terminal pane, but on the us intl layout ` is a dead
+# key, so the chord composes into nothing and herdr never sees it. Bind the
+# physical key instead and send the kitty-protocol encoding of Ctrl+` (96 is
+# the codepoint of `, 5 is ctrl) that herdr receives on the plain us layout.
+keybind = ctrl+backquote=csi:96;5u
