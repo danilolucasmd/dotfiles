@@ -1,5 +1,5 @@
 {
-  "$schema" : "https:\/\/schema.linearmouse.app\/0.11.0",
+  "$schema" : "https:\/\/schema.linearmouse.app\/0.13.0",
   "schemes" : [
     {
       "if" : {
@@ -188,23 +188,13 @@
         "speed" : "unset"
       },
       "scrolling" : {
-        "acceleration" : {
-          "vertical" : 1
-        },
-        "distance" : {
-          "vertical" : 7
-        },
-        "reverse" : {
-          "vertical" : true
-        },
+        "acceleration" : 1,
+        "distance" : 7,
+        "reverse" : true,
         "smoothed" : {
-          "vertical" : {
-            "enabled" : false
-          }
+          "enabled" : false
         },
-        "speed" : {
-          "vertical" : 0
-        }
+        "speed" : 0
       }
     },
     {
@@ -219,6 +209,32 @@
       "scrolling" : {
         "reverse" : {
           "vertical" : true
+        }
+      }
+    },
+    {
+      "if" : {
+        "device" : {
+          "category" : "mouse",
+          "productID" : "0x40a8",
+          "serialNumber" : "DD99C1D2",
+          "vendorID" : "0x46d"
+        }
+      },
+      "scrolling" : {
+        "acceleration" : {
+          "horizontal" : 1
+        },
+        "distance" : {
+          "horizontal" : "auto"
+        },
+        "smoothed" : {
+          "horizontal" : {
+            "enabled" : false
+          }
+        },
+        "speed" : {
+          "horizontal" : 0
         }
       }
     }
