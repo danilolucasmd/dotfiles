@@ -5,3 +5,6 @@ herdr/.config/herdr/*.lock
 herdr/.config/herdr/*.sock
 herdr/.config/herdr/*.sock.agent
 herdr/.config/herdr/session-snapshots/
+
+# herdr-managed plugin clones (fetched from the source in plugins.json)
+herdr/.config/herdr/plugins/github/

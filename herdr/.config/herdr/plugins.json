@@ -68,5 +68,40 @@
     "source": {
       "kind": "local"
     }
+  },
+  {
+    "plugin_id": "herdr-terminal",
+    "name": "Terminal",
+    "version": "0.1.1",
+    "min_herdr_version": "0.7.0",
+    "description": "Ctrl+` toggles a shell pane under the left pane of the current tab, like VS Code's integrated terminal.",
+    "manifest_path": "/Users/ddias/dotfiles/herdr/.config/herdr/plugins/github/herdr-terminal-173c8d042aa1/herdr-plugin.toml",
+    "plugin_root": "/Users/ddias/dotfiles/herdr/.config/herdr/plugins/github/herdr-terminal-173c8d042aa1",
+    "enabled": true,
+    "platforms": [
+      "linux",
+      "macos"
+    ],
+    "actions": [
+      {
+        "id": "toggle",
+        "title": "Toggle terminal",
+        "contexts": [
+          "workspace"
+        ],
+        "command": [
+          "sh",
+          "bin/herdr-terminal"
+        ]
+      }
+    ],
+    "source": {
+      "kind": "github",
+      "owner": "danilolucasmd",
+      "repo": "herdr-terminal",
+      "resolved_commit": "2b9595f052522591d400f0448e9e8bac8c8b8d2e",
+      "managed_path": "/Users/ddias/.config/herdr/plugins/github/herdr-terminal-173c8d042aa1",
+      "installed_unix_ms": 1796743879769
+    }
   }
 ]
