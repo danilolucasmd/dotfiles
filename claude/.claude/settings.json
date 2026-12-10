@@ -28,7 +28,9 @@
     "type": "command",
     "command": "bash ~/.config/quickshell/scripts/agent-usage-statusline.sh"
   },
-  "enabledPlugins": {},
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true
+  },
   "extraKnownMarketplaces": {},
   "effortLevel": "high",
   "modelSettings": {
