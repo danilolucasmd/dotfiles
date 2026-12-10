@@ -10,7 +10,7 @@
 set grabBackFocus true
 
 # A printable key with no mapping is dropped in normal mode instead of reaching
-# the page, as in qutebrowser. Otherwise Google Docs takes any such key as
+# the page. Otherwise Google Docs takes any such key as
 # typing, refocuses its editor and drops into insert mode. Keys with Ctrl or
 # Alt, and arrows, space and Enter, still pass.
 set passUnmappedKeys false
@@ -23,7 +23,7 @@ set linkHintCharacters sadfjklewcmpgh
 set statusBar [normal, insert, hints, command, search]
 
 # Pausing halfway through a key sequence shows the keys that continue it,
-# after this many ms (qutebrowser's keyhint.delay).
+# after this many ms.
 set keyhintDelay 500
 
 # Scrolling glides, and a held key keeps gliding without the system's key
@@ -68,7 +68,7 @@ map zL scrollToRight
 map s focusScrollable
 
 # History and the address. o opens a URL or searches (bookmarks and history
-# listed as you type), O does it in a new tab, as in qutebrowser.
+# listed as you type), O does it in a new tab.
 map o open
 # l as in the browser's Ctrl+L: the page's URL filled in and selected.
 # Ctrl+L itself too: unlike Ctrl+T, Brave lets the page have it first.

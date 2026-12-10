@@ -212,17 +212,17 @@ Keyboard navigation is Vimode, our own extension, in its own repo at
 `~/Code/vimode`. Vim-style keys (scrolling, history, the tab commands) with
 modes that work like Vimium's: normal mode runs the keymap, and focusing a
 text field or pressing `i` switches to insert mode until Escape. A
-qutebrowser-style status bar runs along the bottom of every page, grey in
+status bar runs along the bottom of every page, grey in
 normal mode and green with "-- INSERT --" in insert mode, with the URL on the
 right (green for https, blue for a hovered link) and any half-typed key
 sequence after it. It overlays the bottom 20px, clicks pass through, it hides
 in fullscreen, and it stays off WhatsApp, whose web app is all typing. `:`
-opens a qutebrowser-style command line in the bar, listing every command with
+opens a command line in the bar, listing every command with
 its keys and narrowing the list as you type, and `?` shows every mapped key,
 grouped, as Vimium's help does. `/` searches the page from a prompt in the
 same bar, highlighting every match as you type, and `n`/`N` step through
 them. `o` and `O` open a URL or search, here or in a new tab, with bookmarks
-and history listed as you type, as qutebrowser's `:open` does.
+and history listed as you type.
 
 Its keymap is `vimode/vimoderc`, in Vimium's `map` syntax, and it is the
 whole keymap: nothing is built in, so a key does something only if a line
@@ -1795,8 +1795,8 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
 
 - `install.sh` is safe to re-run
 - System-level dotfiles (`sddm`) are stowed with `sudo stow -t /`
-- `dbus`, `gtk`, `panels`, `kanata`, `claude`, `caveman`, `herdr` and
-  `qutebrowser` are stowed with `--no-folding`, everything else plainly
+- `dbus`, `gtk`, `panels`, `kanata`, `claude`, `caveman` and `herdr` are
+  stowed with `--no-folding`, everything else plainly
 - `webapps/` and `snapshots/` are not stow packages at all -- the first is a
   generator, the second a set of curated `/etc` files `install.sh` copies
 - When an app has already written a config that stow wants to own, `install.sh`
@@ -1849,22 +1849,6 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
   open-with menu). PDFs open in zathura instead, with vim keys
   and the browser's colours around the page (`zathura/`); pages stay white,
   and <kbd>Ctrl</kbd>+<kbd>R</kbd> redraws one dark.
-- qutebrowser stays installed with its config, but nothing opens in it: Google
-  refuses to sign in from its embedded Chromium ("Couldn't sign you in"), which
-  took Gmail and Calendar with it, so Brave came back. Its `config.py` ports the
-  Vimium keymap from `vimium/`, the same keys Vimode's `vimoderc` carries, and
-  sets Google as the search engine and dark mode on every page
-  (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> turns it off for the current site).
-  <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> opens a private window, marked by a
-  purple statusbar. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> reopens the
-  last closed tab, or, right after launch, every tab open when it last quit.
-  `greasemonkey/youtube-grid.user.js` ports the YouTube Row Fixer extension: five
-  videos per row, a compact Shorts shelf, no channel avatars.
-  `greasemonkey/trusted-types.user.js` lets caret mode start on pages that
-  enforce Trusted Types (Google Docs, YouTube, Gmail), where qutebrowser's own
-  caret script is otherwise rejected. `config.py` is
-  the only config qutebrowser reads: `:set` lasts for the session, so a setting
-  worth keeping goes in `config.py`
 
 ### Idle suspend
 
@@ -1884,11 +1868,14 @@ Superseded packages that may still be installed from earlier runs. Nothing
 depends on them and `install.sh` no longer pulls them in:
 
 ```bash
-sudo pacman -Rns rofi rofi-calc anyrun cliphist pcmanfm tmux waybar chromium-widevine
+sudo pacman -Rns rofi rofi-calc anyrun cliphist pcmanfm tmux waybar chromium-widevine qutebrowser
 ```
 
 `chromium-widevine` was the qutebrowser web apps' DRM copy; on Brave they use
-Brave's own.
+Brave's own. qutebrowser itself went because Google refuses to sign in from its
+embedded Chromium; its config is gone from the repo, and what it left in
+`~/.config`, `~/.local/share` and `~/.cache` under `qutebrowser/` can be
+deleted with it.
 
 `mako` and `dunst` belong on that list too, but `install.sh` removes them itself
 -- they would otherwise steal the notification bus name from quickshell at

@@ -623,9 +623,7 @@ echo "==> Installing pacman packages"
 # out of this repo: post-install.sh runs `rclone-gdrive-setup` once 1Password
 # is signed in, which reads our own OAuth client from it (README section 3).
 #
-# Brave (AUR, below) is the default browser and runs the web apps. qutebrowser
-# stays installed with its config, but nothing opens in it: Google refuses to
-# sign in from its embedded Chromium, which took Gmail and Calendar with it.
+# Brave (AUR, below) is the default browser and runs the web apps.
 pac \
   stow \
   neovim \
@@ -673,7 +671,6 @@ pac \
   transmission-gtk \
   mpv \
   mpv-mpris \
-  qutebrowser \
   zathura \
   zathura-pdf-mupdf \
   rclone \
@@ -1364,12 +1361,6 @@ fi
 # folder" in Brave and OrcaSlicer calls. See dbus/README.md.
 stow --no-folding dbus
 
-# qutebrowser writes its bookmarks, quickmarks, autoconfig.yml and greasemonkey
-# scripts into ~/.config/qutebrowser, so only config.py is linked and the
-# directory stays real: folded, all of that would land in this repo.
-resolve_stow_conflicts --no-folding qutebrowser
-stow --no-folding qutebrowser
-
 # gtk carries the GTK Open/Save dialogs' sidebar bookmarks,
 # ~/.config/gtk-3.0/bookmarks, which GTK 4 still reads from the gtk-3.0 path.
 # --no-folding so that ~/.config/gtk-3.0 stays a real directory:
@@ -1603,13 +1594,12 @@ fi
 
 # Brave is the browser for every link opened outside a browser: xdg-open, and
 # through it terminal links (ghostty, herdr) and other apps. Set explicitly
-# because qutebrowser is installed too, and its desktop entry would otherwise
-# compete for the same types. xdg-settings covers http, https and text/html;
+# so no other installed app's desktop entry can win the same types. xdg-settings covers http, https and text/html;
 # about: and unknown schemes go with them. mailto: is left to Brave's own entry.
 try "brave as web browser" xdg-settings set default-web-browser brave-browser.desktop
 try "brave for about/unknown" xdg-mime default brave-browser.desktop \
   x-scheme-handler/about x-scheme-handler/unknown
-# Images and XML too, named so the fallback cannot land on qutebrowser. Enter
+# Images and XML too, named so the fallback cannot land on another app. Enter
 # on a picture in yazi opens tensaku regardless (yazi's own opener).
 try "brave for images/xml" xdg-mime default brave-browser.desktop \
   image/png image/jpeg image/gif image/webp \

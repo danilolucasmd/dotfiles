@@ -93,8 +93,8 @@ if [ -z "$entry" ] && [ "$app" = "notify-send" ] && command -v herdr >/dev/null 
   fi
 fi
 
-# Browsers put the origin on the first line of the body: Brave as a bare host,
-# qutebrowser as a full URL, possibly wrapped in a link. Tags, scheme and path
+# Browsers put the origin on the first line of the body, as a bare host or as a
+# full URL, possibly wrapped in a link. Tags, scheme and path
 # are stripped, and what is left counts only if it is a bare hostname --
 # anything with a space in it is prose.
 host=$(printf '%s' "$body" | head -n1 | sed -E 's/<[^>]*>//g; s#^[a-z]+://##; s#[/?\#].*##' \

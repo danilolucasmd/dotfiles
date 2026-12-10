@@ -6,8 +6,7 @@
 # the primary selection only, which nothing else here reads.
 set selection-clipboard clipboard
 
-# The qutebrowser theme (qutebrowser/.config/qutebrowser/config.py): base
-# #2c292f, mauve accent, peach for the search match in focus.
+# Base #2c292f, mauve accent, peach for the search match in focus.
 set font                    "JetBrainsMono Nerd Font 10"
 set default-bg              "#2c292f"
 set default-fg              "#dddddd"

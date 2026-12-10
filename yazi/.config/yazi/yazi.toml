@@ -16,7 +16,7 @@ play = [
 # Images open in tensaku, the screenshot annotator (tensaku/), so Enter on a
 # picture lands straight in an editor that can mark it up and put it back on
 # the clipboard. Only from here: the system default for images stays
-# qutebrowser. The default app is the second choice in yazi's open-with menu.
+# Brave. The default app is the second choice in yazi's open-with menu.
 annotate = [
 	{ run = "tensaku %s1", orphan = true, desc = "tensaku", for = "unix" },
 ]
