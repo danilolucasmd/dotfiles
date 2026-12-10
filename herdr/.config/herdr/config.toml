@@ -13,6 +13,7 @@ accent = "#dddddd"
 show_agent_labels_on_pane_borders = false
 
 agent_panel_sort = "spaces"
+status_indicators = "dots"
 [keys]
 # Move pane focus with Alt+hjkl (direct chords, no prefix), alongside the
 # default prefix+hjkl. Ctrl+hjkl stays free for moving between nvim splits.
