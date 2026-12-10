@@ -663,7 +663,6 @@ pac \
   hyprsunset \
   gvfs-mtp \
   udiskie \
-  video-trimmer \
   adw-gtk-theme \
   qt5ct \
   qt6ct \
@@ -1595,8 +1594,8 @@ xdg-mime default yazi-folder.desktop inode/directory
 # mpv owns video. Taken from the MimeType list mpv.desktop itself declares
 # rather than a hand-kept list, so a format mpv learns to claim is picked up on
 # the next run. Without this the handler is whichever installed app sorted
-# first, which on this machine was Video Trimmer: double-clicking a film in a
-# file manager opened an editor. Audio is left alone on purpose.
+# first, which on this machine was once Video Trimmer (since replaced by vtrim):
+# double-clicking a film in a file manager opened an editor. Audio is left alone on purpose.
 if [[ -f /usr/share/applications/mpv.desktop ]]; then
   mapfile -t mpv_video_types < <(
     sed -n 's/^MimeType=//p' /usr/share/applications/mpv.desktop | tr ';' '\n' | grep '^video/'
