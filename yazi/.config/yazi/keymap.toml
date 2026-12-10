@@ -30,4 +30,6 @@ prepend_keymap = [
 	# over KDE Connect rather than the cable g p needs. send-phone.sh picks the
 	# device and reports back with a notification.
 	{ on = [ "c", "p" ], run = "shell -- ~/.config/yazi/send-phone.sh %s", desc = "Send the files to the phone (KDE Connect)" },
+	# T for trim: opens the hovered video in vtrim, the vim-style trimmer.
+	{ on = "T", run = "shell --orphan -- vtrim %h", desc = "Trim the video in vtrim" },
 ]

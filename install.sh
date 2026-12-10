@@ -1259,7 +1259,7 @@ if ! command -v claude >/dev/null 2>&1 && [[ ! -x "$HOME/.local/bin/claude" ]]; 
   try "Claude Code" bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
 fi
 
-# The three blocks below install our own projects the way a stranger would --
+# The blocks below install our own projects the way a stranger would --
 # from GitHub over HTTPS, not from ~/Code. A fresh machine has no checkouts yet
 # and the 1Password SSH agent is not signed in at this point, so nothing here
 # can be an editable install. Swapping one for a working copy later is a single
@@ -1296,6 +1296,17 @@ if [[ ! -x "$HOME/.local/bin/pkg" ]]; then
       PKG_NO_MODIFY_PATH=1 sh'
 fi
 
+# vtrim: the vim-style video trimmer T opens from yazi (yazi/). No releases, so
+# cargo builds it from the repo with the toolchain above; it links libmpv from
+# the mpv package and shells out to ffmpeg, both installed earlier. Its config
+# is the vtrim stow package. For development, clone it and
+# `cargo install --path ~/Code/vtrim --root ~/.local`.
+if [[ ! -x "$HOME/.local/bin/vtrim" ]]; then
+  echo "==> Installing vtrim"
+  try "vtrim" cargo install --locked --root "$HOME/.local" \
+    --git https://github.com/danilolucasmd/vtrim.git
+fi
+
 ############################################################
 # SYSTEM DOTFILES                                          #
 ############################################################
@@ -1311,7 +1322,7 @@ sudo stow -t / sddm
 echo "==> Applying user dotfiles"
 resolve_stow_conflicts \
   btop fastfetch ghostty git hypr lazygit mpv nvim scripts sounds \
-  portal quickshell tensaku udiskie wallpapers wireplumber xcompose yazi zathura zsh
+  portal quickshell tensaku udiskie vtrim wallpapers wireplumber xcompose yazi zathura zsh
 stow \
   btop \
   fastfetch \
@@ -1327,6 +1338,7 @@ stow \
   quickshell \
   tensaku \
   udiskie \
+  vtrim \
   wallpapers \
   wireplumber \
   xcompose \

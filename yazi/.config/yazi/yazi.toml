@@ -20,10 +20,16 @@ play = [
 annotate = [
 	{ run = "tensaku %s1", orphan = true, desc = "tensaku", for = "unix" },
 ]
+# vtrim, the vim-style video trimmer (~/Code/vtrim). Enter still plays; T in
+# keymap.toml trims, and it is also listed in the open-with menu (O).
+trim = [
+	{ run = "vtrim %s1", orphan = true, desc = "vtrim", for = "unix" },
+]
 
 # SVG is a vector image tensaku cannot draw on, so it keeps the default app.
 [open]
 prepend_rules = [
+	{ mime = "video/*", use = [ "play", "trim", "reveal" ] },
 	{ mime = "image/svg+xml", use = [ "open", "reveal" ] },
 	{ mime = "image/*", use = [ "annotate", "open", "reveal" ] },
 ]

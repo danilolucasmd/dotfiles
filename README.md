@@ -163,6 +163,11 @@ lands in yazi instead:
   sends GTK 3 apps such as OrcaSlicer there too.
 - **A phone**: <kbd>g</kbd> <kbd>p</kbd> in yazi mounts it over MTP (gvfs-mtp)
   if it is plugged in and goes there. Unlock it and pick "File transfer" first.
+- **Trimming a video**: <kbd>T</kbd> on a video opens it in
+  [vtrim](https://github.com/danilolucasmd/vtrim), the vim-style trimmer from
+  section 12; Enter still plays it in mpv, and vtrim is also in the open-with
+  menu (<kbd>O</kbd>). Its settings and keybindings are the `vtrim` stow
+  package (`~/.config/vtrim/config.toml`).
 
 The few apps that still draw GTK's own dialog get its sidebar bookmarks and
 settings from the `gtk` stow package: `~/.config/gtk-3.0/bookmarks` is a stow
@@ -1491,8 +1496,8 @@ them.
 
 ## 12. Our Own Projects
 
-Four of the tools this setup depends on are ours. `install.sh` installs all
-four **from GitHub over HTTPS**, not from `~/Code` — a fresh machine has no
+Five of the tools this setup depends on are ours. `install.sh` installs all
+five **from GitHub over HTTPS**, not from `~/Code` — a fresh machine has no
 checkouts, and the 1Password SSH agent is not signed in that early in the run.
 So none of them starts out as a development install:
 
@@ -1500,6 +1505,7 @@ So none of them starts out as a development install:
 | --- | --- | --- |
 | [buds-tui](https://github.com/danilolucasmd/buds-tui) | `uv tool install --python /usr/bin/python3 git+https://…` | `uv tool install --force --python /usr/bin/python3 --editable ~/Code/buds-tui` |
 | [pkg](https://github.com/danilolucasmd/pkg) | its own installer, `curl … \| sh` | `cargo install --path ~/Code/pkg --root ~/.local` |
+| [vtrim](https://github.com/danilolucasmd/vtrim) | `cargo install --locked --root ~/.local --git https://…` | `cargo install --path ~/Code/vtrim --root ~/.local` |
 | [herdr-clone-layout](https://github.com/danilolucasmd/herdr-clone-layout) | `herdr plugin install danilolucasmd/herdr-clone-layout --yes` | `herdr plugin link ~/Code/herdr-clone-layout` |
 | [herdr-terminal](https://github.com/danilolucasmd/herdr-terminal) | `herdr plugin install danilolucasmd/herdr-terminal --yes` | `herdr plugin link ~/Code/herdr-terminal` |
 
