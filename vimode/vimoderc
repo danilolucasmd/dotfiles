@@ -83,6 +83,7 @@ map <c-o> goBack
 map <c-i> goForward
 map gu goUp
 map gU goToRoot
+map r reload
 map yy copyCurrentUrl
 
 # Tabs
