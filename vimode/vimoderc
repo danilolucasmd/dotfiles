@@ -96,6 +96,7 @@ map bt createTab
 map yt duplicateTab
 map bd removeTab
 map X restoreTab
+map u restoreTab
 map <a-p> togglePinTab
 map bo closeOtherTabs
 map br closeTabsOnRight
