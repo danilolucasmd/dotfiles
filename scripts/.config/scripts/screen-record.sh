@@ -2,17 +2,21 @@
 
 pgrep -x "wf-recorder" && pkill -INT -x wf-recorder && exit 0
 
-# Without an argument the selection is the same region-or-window slurp the
-# screenshot bind uses -- drag an area, or hover a window until it lifts out of
-# the dim and click it. --full skips the selection and records the focused
-# monitor whole, handed to wf-recorder as an output name rather than a
-# geometry so a scaled or rotated monitor needs no arithmetic here.
+# Without an argument the selection is the same select-area.sh the screenshot
+# bind uses: drag an area, click a window, or walk the windows with hjkl, F
+# for the whole monitor, and Enter to start recording it. --full skips
+# the selection and records the focused monitor whole. A whole monitor goes to
+# wf-recorder as an output name rather than a geometry, so a scaled or rotated
+# monitor needs no arithmetic here.
 if [ "$1" = "--full" ]; then
 	monitor=$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')
 	target=(-o "$monitor")
 else
-	geometry=$("$(dirname "$0")/window-boxes.sh" | slurp -d) || exit 0
-	target=(-g "$geometry")
+	selection=$("$(dirname "$0")/select-area.sh") || exit 0
+	case "$selection" in
+		@*) target=(-o "${selection#@}") ;;
+		*) target=(-g "$selection") ;;
+	esac
 fi
 
 dateTime=$(date +%m-%d-%Y-%H:%M:%S)

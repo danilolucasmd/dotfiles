@@ -55,6 +55,11 @@ ShellRoot {
 	NotificationPopups {}
 	MicMutedBadge {}
 
+	// The area picker the screenshot and screen-record binds wait on. Not a
+	// panel either: it covers every screen and answers the script that raised
+	// it instead of being toggled. See SelectionState.qml.
+	SelectionOverlay {}
+
 	// `qs ipc call <panel> toggle`, which is what super+A, super+B, super+C and
 	// super+N run.
 	// Hyprland binds are the only sensible place for a global shortcut here —
@@ -64,6 +69,17 @@ ShellRoot {
 	// A new handler here wants two things outside this file: the `bind(...)` in
 	// hyprland.lua, and a desktop entry in ~/dotfiles/panels, which is what
 	// puts the panel in the launcher under its own name. See panels/README.md.
+	// Called by select-area.sh, never by a bind or the launcher: on its own it
+	// would raise a picker whose answer nobody is waiting for. `windows` is
+	// JSON, `result` the fifo the answer goes to.
+	IpcHandler {
+		target: "selection"
+
+		function start(windows: string, result: string): void {
+			SelectionState.start(windows, result);
+		}
+	}
+
 	IpcHandler {
 		target: "agentUsage"
 

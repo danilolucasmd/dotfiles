@@ -405,10 +405,19 @@ bind("switch:on:Lid Switch", "Lid closed", sh(lid .. " close"), { locked = true 
 bind("switch:off:Lid Switch", "Lid opened", sh(lid .. " open"), { locked = true })
 
 -- Screenshots. The plain binds select: drag an area, or hover a window until it
--- lifts out of the dimmed screen and click to take that window alone.
--- screenshot.sh feeds slurp the window list to make the second half of that
--- work. SHIFT is the no-selection version, the focused monitor whole.
+-- lifts out of the dimmed screen and click to take that window alone, or from
+-- the keyboard, hjkl to walk the windows, F for the whole monitor and Enter to
+-- take it. SHIFT is the no-selection version, the focused monitor
+-- whole. The picker is quickshell's; select-area.sh explains the plumbing.
 local scripts = home .. "/.config/scripts"
+
+-- The picker unmaps the moment a selection is taken and grim captures straight
+-- after; the default fade-out would still be on screen when it does.
+hl.layer_rule({
+    name = "selection-no-anim",
+    match = { namespace = "^(quickshell:selection)$" },
+    no_anim = true,
+})
 bind(mainMod .. " + S", "Screenshot region or window", sh(scripts .. "/screenshot.sh"))
 bind(mainMod .. " + CTRL + S", "Screenshot region or window to clipboard", sh(scripts .. "/screenshot.sh --clipboard-only"))
 bind(mainMod .. " + SHIFT + S", "Screenshot fullscreen", sh(scripts .. "/screenshot.sh --full"))
@@ -423,8 +432,8 @@ bind(mainMod .. " + SHIFT + CTRL + S", "Screenshot fullscreen to clipboard", sh(
 -- to make room.
 bind(mainMod .. " + SHIFT + T", "Copy text from screen region", sh(scripts .. "/ocr.sh"))
 
--- Screen record. Same selection as the screenshot binds, and either bind
--- pressed again stops the recording that is running.
+-- Screen record. Same selection as the screenshot binds, Enter included, and
+-- either bind pressed again stops the recording that is running.
 bind(mainMod .. " + R", "Screen record region or window", sh(scripts .. "/screen-record.sh"))
 bind(mainMod .. " + SHIFT + R", "Screen record fullscreen", sh(scripts .. "/screen-record.sh --full"))
 

@@ -1,18 +1,16 @@
 #!/bin/env bash
 
-# The screenshot binds. This used to be hyprshot, and stopped being it for one
-# reason: hyprshot runs its grab as a *background* job (`begin_grab $OPTION &`),
-# and bash gives a background job /dev/null for stdin, so slurp never sees the
-# window rectangles piped in -- which is the whole hover-a-window-and-click
-# half of the bind. Everything hyprshot did for us is four lines anyway: grim,
-# wl-copy, a file, a notification.
+# The screenshot binds. This used to be hyprshot, and stopped being it because
+# its selection could not take a whole window with one click. Everything
+# hyprshot did for us is four lines anyway: grim, wl-copy, a file, a
+# notification.
 #
-# Without --full the selection is region-or-window: drag for an arbitrary area,
-# or hover a window until it lifts out of the dimmed screen and click to take
-# that window alone. window-boxes.sh explains how the second half works.
-# --full skips the selection and grabs the focused monitor whole, handed to
-# grim as an output name rather than a geometry so a scaled or rotated monitor
-# needs no arithmetic here.
+# Without --full the selection is select-area.sh: drag an area, click a
+# window, or walk the windows with hjkl, F for the whole monitor, and Enter to
+# take it. --full skips the selection and grabs the focused
+# monitor whole. Either way a whole monitor goes to grim as an output name
+# rather than a geometry, so a scaled or rotated monitor needs no arithmetic
+# here.
 #
 # --clipboard-only copies without writing a file, matching the bind that
 # existed before.
@@ -32,8 +30,11 @@ if [ "$full" -eq 1 ]; then
 	monitor=$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')
 	target=(-o "$monitor")
 else
-	geometry=$("$dir/window-boxes.sh" | slurp -d) || exit 0
-	target=(-g "$geometry")
+	selection=$("$dir/select-area.sh") || exit 0
+	case "$selection" in
+		@*) target=(-o "${selection#@}") ;;
+		*) target=(-g "$selection") ;;
+	esac
 fi
 
 if [ "$clipboard" -eq 1 ]; then
