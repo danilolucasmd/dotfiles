@@ -3,5 +3,10 @@ use = "yazi-rs/plugins:mount"
 rev = "1ef5fe0"
 hash = "f0dcc0ea71d5c59ce0d527f4b8a3937b"
 
+[[plugin.deps]]
+use = "boydaihungst/pref-by-location"
+rev = "919b2d0"
+hash = "80468b4806ba5218236f0d95c10f98f5"
+
 [flavor]
 deps = []
