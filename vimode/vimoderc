@@ -101,3 +101,5 @@ map bo closeOtherTabs
 map br closeTabsOnRight
 map bH moveTabLeft
 map bL moveTabRight
+map b0 moveTabToFirst
+map b$ moveTabToLast
