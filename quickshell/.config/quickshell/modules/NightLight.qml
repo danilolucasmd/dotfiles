@@ -10,24 +10,26 @@ import qs.components
 // would use, because the weather module two places along already draws 󰖔 for a
 // clear night and two moons on one bar say nothing to each other. It also
 // happens to be the tool's own name.
+//
+// Hovering the centre of the bar shows it while off as well, dimmed, so the
+// filter can be turned on from the bar and not only from the launcher.
 BarItem {
+	property bool revealed: false
+
 	// The 8px the clock keeps between itself and the weather glyph, so the
 	// centre group reads as evenly spaced whether this is showing or not.
 	rightMargin: 8
 
-	active: NightLightState.enabled
-	tooltip: `Night light on (${NightLightState.temperature}K) — click to turn it off`
+	active: NightLightState.enabled || revealed
+	tooltip: NightLightState.enabled ? `Night light on (${NightLightState.temperature}K), click to turn it off` : "Night light off, click to turn it on"
 
-	// A toggle would be a click that can do nothing visible: the module is only
-	// on screen while the filter is on, so off is the only thing left to ask
-	// for.
-	onClicked: NightLightState.disable()
+	onClicked: NightLightState.toggle()
 
 	BarText {
 		text: "󰖚"
 		// The one module here that is coloured for what it *is* rather than for
 		// how bad it is -- warm, because that is what it did to the screen.
-		color: Theme.peach
+		color: NightLightState.enabled ? Theme.peach : Theme.dim
 		font.pixelSize: Theme.fontIcon
 	}
 }

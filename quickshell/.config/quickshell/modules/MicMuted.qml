@@ -12,26 +12,30 @@ import qs.components
 // recording, so the glyph takes the dot's place beside the mug and only steps
 // outboard when both are up. Clicking runs the same script as the key, so the
 // unmute chime plays either way.
+//
+// Hovering the centre of the bar shows it while live as well, as a dimmed
+// open mic, so the click can mute as well as unmute.
 BarItem {
 	id: root
 
 	property bool afterIndicator: false
+	property bool revealed: false
 
 	leftMargin: afterIndicator ? 8 : 0
 
-	active: AudioState.allSourcesMuted
-	tooltip: "Microphones muted, click to unmute"
+	active: AudioState.allSourcesMuted || revealed
+	tooltip: AudioState.allSourcesMuted ? "Microphones muted, click to unmute" : "Microphones live, click to mute"
 
-	onClicked: unmute.running = true
+	onClicked: toggleMic.running = true
 
 	BarText {
-		text: "󰍭"
-		color: Theme.red
+		text: AudioState.allSourcesMuted ? "󰍭" : "󰍬"
+		color: AudioState.allSourcesMuted ? Theme.red : Theme.dim
 		font.pixelSize: Theme.fontIcon
 	}
 
 	Process {
-		id: unmute
+		id: toggleMic
 
 		command: [`${Quickshell.env("HOME")}/.config/sounds/scripts/toggle-mic.sh`]
 	}

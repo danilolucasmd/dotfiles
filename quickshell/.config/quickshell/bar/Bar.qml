@@ -40,6 +40,39 @@ Variants {
 
 			readonly property bool keepExtras: barHover.hovered || BarState.openMenus > 0
 
+			// The indicators either side of the clock only show while they
+			// have something to say, which leaves no way to turn one *on* from
+			// the bar. Hovering the centre brings the sleeping ones out, dimmed
+			// and clickable, and leaving it puts them away. Per bar rather
+			// than in BarState: the pointer is only ever over one of them.
+			//
+			// Read off the bar's own HoverHandler and a pair of edges rather
+			// than a handler on the centre items: those items are zero-width
+			// while asleep, and the span has to cover them as they slide out
+			// or the reveal would take itself away the moment it happened.
+			readonly property real centreStart: nightLight.x - 12
+			readonly property real centreEnd: micMuted.x + micMuted.width + 12
+			readonly property bool centreHovered: barHover.hovered && barHover.point.position.x >= centreStart && barHover.point.position.x <= centreEnd
+			property bool centreRevealed: false
+
+			// Out at once, away after a beat, so brushing past the clock on
+			// the way to the tray does not flicker them.
+			onCentreHoveredChanged: {
+				if (centreHovered) {
+					hideCentre.stop();
+					centreRevealed = true;
+				} else {
+					hideCentre.restart();
+				}
+			}
+
+			Timer {
+				id: hideCentre
+
+				interval: 400
+				onTriggered: content.centreRevealed = false
+			}
+
 			onKeepExtrasChanged: {
 				if (keepExtras)
 					collapse.stop();
@@ -104,11 +137,15 @@ Variants {
 			Recording {
 				id: recording
 
+				revealed: content.centreRevealed
 				anchors.left: keepAwake.right
 				anchors.verticalCenter: parent.verticalCenter
 			}
 
 			MicMuted {
+				id: micMuted
+
+				revealed: content.centreRevealed
 				anchors.left: recording.right
 				anchors.verticalCenter: parent.verticalCenter
 				afterIndicator: recording.active
@@ -128,11 +165,15 @@ Variants {
 			Reminders {
 				id: reminders
 
+				revealed: content.centreRevealed
 				anchors.right: centre.left
 				anchors.verticalCenter: parent.verticalCenter
 			}
 
 			NightLight {
+				id: nightLight
+
+				revealed: content.centreRevealed
 				anchors.right: reminders.left
 				anchors.verticalCenter: parent.verticalCenter
 			}
