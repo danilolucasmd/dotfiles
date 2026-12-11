@@ -33,12 +33,3 @@ prepend_rules = [
 	{ mime = "image/svg+xml", use = [ "open", "reveal" ] },
 	{ mime = "image/*", use = [ "annotate", "open", "reveal" ] },
 ]
-
-# Newest first, with folders and files interleaved by date rather than every
-# folder pinned above every file. btime (creation) rather than mtime, because a
-# directory's mtime moves whenever anything inside it changes, which would keep
-# floating old folders back to the top. reverse because yazi sorts ascending.
-[mgr]
-sort_by        = "btime"
-sort_reverse   = true
-sort_dir_first = false

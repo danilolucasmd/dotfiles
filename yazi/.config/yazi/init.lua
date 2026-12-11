@@ -6,3 +6,24 @@ local reveal = os.getenv("YAZI_PICKER_REVEAL")
 if reveal then
 	ya.emit("reveal", { reveal })
 end
+
+-- ~/Downloads opens as the preset's , M would leave it: last modified first,
+-- with that time shown beside each entry, because the thing just saved is the
+-- one being looked for. Everywhere else keeps the preset's alphabetical order
+-- and bare listing. yazi has no per-directory sort setting, so this re-sorts
+-- on every cd (which also fires for the starting directory). Emitting only
+-- when something has to change leaves a manual , sort alone until the next cd.
+local downloads = os.getenv("HOME") .. "/Downloads"
+ps.sub("cd", function()
+	local pref = cx.active.pref
+	local sort, linemode = { "alphabetical", reverse = false }, "none"
+	if tostring(cx.active.current.cwd) == downloads then
+		sort, linemode = { "mtime", reverse = true }, "mtime"
+	end
+	if pref.sort_by ~= sort[1] or pref.sort_reverse ~= sort.reverse then
+		ya.emit("sort", sort)
+	end
+	if pref.linemode ~= linemode then
+		ya.emit("linemode", { linemode })
+	end
+end)
