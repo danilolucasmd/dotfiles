@@ -33,3 +33,9 @@ prepend_rules = [
 	{ mime = "image/svg+xml", use = [ "open", "reveal" ] },
 	{ mime = "image/*", use = [ "annotate", "open", "reveal" ] },
 ]
+
+# Folders and files share one list in whatever order is active, rather than
+# every folder pinned above every file. Only this flag: the order itself stays
+# the preset's, and the , sort keys leave it alone, so it holds for all of them.
+[mgr]
+sort_dir_first = false
