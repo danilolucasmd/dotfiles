@@ -8,7 +8,7 @@ import qs.components
 // What the machine is doing: processor, graphics, memory, disk.
 //
 // A singleton for the reason the other panels have one — the panel is a window
-// of its own rather than a child of the bar module, and super+shift+P can
+// of its own rather than a child of the bar module, and super+P can
 // summon it without the bar being involved at all.
 //
 // Everything comes from one script (scripts/system-stats.sh) rather than from

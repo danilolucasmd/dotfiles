@@ -504,7 +504,7 @@ The performance module is also one glyph, and it carries no number at all: it
 is white while nothing is wrong, amber when a subsystem is saturated or warm,
 red when something is hot or a filesystem is nearly full. Load can raise it to
 amber but never to red, because a pegged processor is a compile rather than a
-fault. Clicking it (or `super+shift+P`) opens a panel with a meter each for
+fault. Clicking it (or `super+P`) opens a panel with a meter each for
 processor, graphics, memory and the root filesystem's disk, and under each the
 readings a meter cannot carry — clock, temperature, load average, power draw,
 VRAM, PCIe link, cache and swap, and the drive's read and write rates. The CPU

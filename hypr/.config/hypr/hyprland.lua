@@ -324,8 +324,8 @@ bind(mainMod .. " + SHIFT + W", "Network panel", qs("network toggle"))
 -- panel, so battery takes shift with it.
 bind(mainMod .. " + SHIFT + B", "Battery panel", qs("battery toggle"))
 -- Processor, graphics, memory and disk: usage, temperature and transfer rates.
--- P on its own is the colour picker, so the panel takes shift with it.
-bind(mainMod .. " + SHIFT + P", "Performance panel", qs("performance toggle"))
+-- P on its own; the colour picker takes shift with it.
+bind(mainMod .. " + P", "Performance panel", qs("performance toggle"))
 -- The reading in the bar, plus what it feels like and the humidity. W is the
 -- window close and shift with it is the network panel; T for temperature went
 -- to text recognition in the screenshot binds below, so weather sits on shift
@@ -437,7 +437,7 @@ bind(mainMod .. " + SHIFT + T", "Copy text from screen region", sh(scripts .. "/
 bind(mainMod .. " + R", "Screen record region or window", sh(scripts .. "/screen-record.sh"))
 bind(mainMod .. " + SHIFT + R", "Screen record fullscreen", sh(scripts .. "/screen-record.sh --full"))
 
-bind(mainMod .. " + P", "Color picker", sh("hyprpicker --autocopy --format=hex --lowercase-hex"))
+bind(mainMod .. " + SHIFT + P", "Color picker", sh("hyprpicker --autocopy --format=hex --lowercase-hex"))
 
 -- Audio controls. Two orthogonal modifiers on the volume keys, and Hyprland
 -- matches the modmask exactly, so every combination needs its own bind: CTRL

@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs
 import qs.components
 
-// The performance panel, opened by clicking the bar module or by super+shift+P.
+// The performance panel, opened by clicking the bar module or by super+P.
 //
 // Four subsystems, one meter each, in the order they get blamed: processor,
 // graphics, memory, disk. The meter is the same language the usage and battery
