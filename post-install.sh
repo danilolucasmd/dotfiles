@@ -29,6 +29,16 @@ else
 	rclone-gdrive-setup || echo "!! rclone-gdrive-setup failed; sign in to 1Password, enable the CLI toggle and run it again"
 fi
 
+# tailscaled is enabled by install.sh; joining the tailnet is a browser login.
+# --operator lets this user run tailscale up/down/set without sudo from now on.
+if tailscale status >/dev/null 2>&1; then
+	echo "==> Tailscale already logged in"
+else
+	echo "==> Tailscale"
+	sudo systemctl start tailscaled
+	sudo tailscale up --operator="$USER" || echo "!! tailscale up failed; run sudo tailscale up --operator=$USER again"
+fi
+
 # Keyboard shortcuts have no policy. Brave keeps them in the profile's
 # Preferences, under brave.accelerators: command id to its keys. That pref is
 # not one of the signed ones, so it can be patched, but only while Brave is

@@ -38,7 +38,7 @@ Reboot into Hyprland, then run the steps that need you there:
 ```
 
 It asks for the NAS password (`nas-setup`), connects Google Drive
-(`rclone-gdrive-setup`) and sets Brave's keyboard shortcuts, so sign in to 1Password with the CLI toggle on first
+(`rclone-gdrive-setup`), logs in to Tailscale and sets Brave's keyboard shortcuts, so sign in to 1Password with the CLI toggle on first
 (section 3). What cannot be automated at all is in the "After installation"
 lists below.
 
@@ -317,6 +317,21 @@ After installation:
 - Open the Proton VPN app and sign in
 - `install.sh` enables NetworkManager and masks `systemd-networkd`;
   the app cannot connect if `systemd-networkd` is running instead
+
+### Tailscale
+
+`install.sh` installs `tailscale` and enables `tailscaled`, and `post-install.sh`
+joins the tailnet with `sudo tailscale up --operator=$USER`, which prints a login
+URL to open in the browser. Being the operator means `tailscale up`, `down` and
+`set` work without sudo from then on. The step skips itself once
+`tailscale status` reports a logged-in node.
+
+It runs alongside Proton VPN without either taking the other's default route:
+`tailscale0` only carries the tailnet's `100.64.0.0/10` addresses and whatever
+routes the tailnet advertises. DNS is the one place they meet. NetworkManager
+writes `/etc/resolv.conf` itself here (`dns=default`, not systemd-resolved), so
+MagicDNS runs in Tailscale's "direct" mode and rewrites that file, putting it
+back whenever NetworkManager overwrites it on a reconnect.
 
 ---
 

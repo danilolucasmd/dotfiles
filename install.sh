@@ -1050,6 +1050,20 @@ if ! grep -q pam_gnome_keyring /etc/pam.d/sddm; then
 fi
 
 ############################################################
+# TAILSCALE                                                #
+############################################################
+
+echo "==> Installing Tailscale"
+
+# Only the daemon is enabled here. Joining the tailnet is a browser login, so it
+# waits for post-install.sh, which also makes this user the operator so that
+# `tailscale up/down/set` work without sudo afterwards. It coexists with Proton
+# VPN: both are WireGuard, but tailscale0 only routes 100.64.0.0/10 and the
+# tailnet's own routes, so neither takes the other's default route.
+pac tailscale
+sudo systemctl enable tailscaled
+
+############################################################
 # DOCKER                                                   #
 ############################################################
 
