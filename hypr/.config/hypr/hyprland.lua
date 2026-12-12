@@ -125,10 +125,15 @@ hl.config({
         gaps_in = 5,
         gaps_out = 10,
 
-        border_size = 0,
+        -- 1px is the thinnest Hyprland draws. It only exists to say which of
+        -- several tiled windows has focus, so the inactive colour is fully
+        -- transparent and the "smart-border" rule below drops it entirely
+        -- when a window is alone on its workspace.
+        border_size = 1,
 
         col = {
             active_border = "rgb(dddddd)",
+            inactive_border = "rgba(00000000)",
         },
 
         resize_on_border = false,
@@ -483,6 +488,22 @@ bind("SHIFT + XF86AudioPause", "Now playing panel", qs("media toggle"))
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
+
+-- No border when there is nothing to tell the focused window apart from:
+-- w[tv1] is a workspace with exactly one tiled visible window, f[1] one in
+-- fullscreen. Floating windows don't count toward w[t], so a dialog over a lone
+-- window leaves it borderless, which is the point.
+hl.window_rule({
+    name = "smart-border-tiled",
+    match = { workspace = "w[tv1]", float = false },
+    border_size = 0,
+})
+
+hl.window_rule({
+    name = "smart-border-fullscreen",
+    match = { workspace = "f[1]" },
+    border_size = 0,
+})
 
 hl.window_rule({
     name = "suppress-maximize-events",
