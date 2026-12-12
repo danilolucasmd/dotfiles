@@ -31,12 +31,15 @@ fi
 
 # tailscaled is enabled by install.sh; joining the tailnet is a browser login.
 # --operator lets this user run tailscale up/down/set without sudo from now on.
+# --ssh makes tailscaled answer SSH on the tailnet, which is how Termux on the
+# phone reaches herdr here: sshd stays disabled and there is no key to manage.
 if tailscale status >/dev/null 2>&1; then
 	echo "==> Tailscale already logged in"
+	sudo tailscale set --operator="$USER" --ssh || echo "!! tailscale set failed"
 else
 	echo "==> Tailscale"
 	sudo systemctl start tailscaled
-	sudo tailscale up --operator="$USER" || echo "!! tailscale up failed; run sudo tailscale up --operator=$USER again"
+	sudo tailscale up --operator="$USER" --ssh || echo "!! tailscale up failed; run sudo tailscale up --operator=$USER --ssh again"
 fi
 
 # Keyboard shortcuts have no policy. Brave keeps them in the profile's

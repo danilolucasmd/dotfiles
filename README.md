@@ -321,10 +321,18 @@ After installation:
 ### Tailscale
 
 `install.sh` installs `tailscale` and enables `tailscaled`, and `post-install.sh`
-joins the tailnet with `sudo tailscale up --operator=$USER`, which prints a login
-URL to open in the browser. Being the operator means `tailscale up`, `down` and
-`set` work without sudo from then on. The step skips itself once
-`tailscale status` reports a logged-in node.
+joins the tailnet with `sudo tailscale up --operator=$USER --ssh`, which prints a
+login URL to open in the browser. Being the operator means `tailscale up`, `down` and
+`set` work without sudo from then on. `--ssh` turns on Tailscale SSH, which is
+how Termux on the phone reaches herdr here: `tailscaled` answers SSH on the
+tailnet only, `sshd` stays disabled and there is no key in `authorized_keys`, so
+`ssh danilolucasmd@danilo-pc` and then `herdr` is all it takes. On a node that is
+already logged in the step skips the login and only reapplies those two settings.
+
+The tray icon (the nine dots) is `tailscale systray`, started from the autostart
+block in `hyprland.lua`. It comes with the `tailscale` package and is how to
+connect, disconnect or pick an exit node without a terminal; its toggles work
+because of the operator setting above.
 
 It runs alongside Proton VPN without either taking the other's default route:
 `tailscale0` only carries the tailnet's `100.64.0.0/10` addresses and whatever

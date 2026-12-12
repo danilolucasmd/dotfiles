@@ -100,6 +100,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("qs")
+    -- Tailscale's own tray icon (connect, disconnect, exit node, switch account).
+    -- It ships in the tailscale package; without --operator from post-install.sh
+    -- its toggles would fail for lack of root.
+    hl.exec_cmd("tailscale systray")
     -- The two wl-paste watchers that fill the clipboard history, started by the
     -- script that also pauses and lists them. It replaced elephant, which walker
     -- needed and nothing else did; cliphist is the same store with none of that
