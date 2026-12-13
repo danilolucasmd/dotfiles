@@ -8,12 +8,8 @@ import qs.components
 // point of this seat in the bar is that you should not have to read anything
 // unless it has changed colour. The figures are one click away.
 //
-// What it colours on is pressure rather than usage -- see PerformanceState.
-// A compile pinning all six cores turns this amber, because a saturated
-// machine is worth knowing about; only heat and a filesystem running out turn
-// it red, because those are the two that do not resolve themselves. Anything
-// the panel itself shows in red turns it red as well, so opening the panel
-// never turns up a red figure the glyph kept quiet about.
+// It takes the worst colour the panel is showing, per-core bars aside. See
+// the pressure block in PerformanceState for the thresholds.
 BarItem {
 	id: root
 

@@ -48,14 +48,10 @@ Singleton {
 	readonly property int diskHot: 97
 	readonly property int memWarm: 85
 	readonly property int memHot: 95
-	// Saturation, not business. A pegged core is what a compile looks like and
-	// is never red; it earns amber only so that a glance at the bar can tell a
-	// busy machine from an idle one.
-	readonly property int loadWarm: 95
 	// The panel's own bands, for the figures that are about how much is left
 	// rather than whether anything is wrong: processor and GPU usage, per core
 	// too, video memory, and the NVMe's temperature. They live here and not in
-	// the panel because the glyph has to know when one of them has gone red.
+	// the panel because the glyph colours on them as well.
 	readonly property int usageWarm: 80
 	readonly property int usageHot: 95
 	readonly property int vramWarm: 85
@@ -113,25 +109,19 @@ Singleton {
 	// ------------------------------------------------------------------
 	// Pressure
 	//
-	// What the bar glyph colours on. Amber is deliberately not the same thing
-	// as the panel's meters: a meter is asking "how much of this is in use",
-	// and amber is asking "is anything wrong", so a meter past 80% does not
-	// tint the glyph. Red is the exception. Anything the panel paints red
-	// turns the glyph red too, because otherwise a pegged core or a full
-	// GPU sits unnoticed behind a calm icon.
+	// What the bar glyph colours on: the worst colour the panel is showing, so
+	// opening it never turns up an amber or red figure the glyph kept quiet
+	// about. The per-core bars are the one thing left out, because a single
+	// core pinned is what any single-threaded job looks like, and the strip
+	// is there to show where the load sits rather than to raise an alarm.
 	// ------------------------------------------------------------------
 
-	readonly property int pressure: Math.max(cpuPressure, gpuPressure, memPressure, diskPressure, panelRed ? 2 : 0)
+	readonly property int pressure: Math.max(cpuPressure, gpuPressure, memPressure, diskPressure)
 
-	// The per-core bars are the one red this leaves out: a single core pinned
-	// is what any single-threaded job looks like, and the strip is there to
-	// show where the load sits rather than to raise an alarm about it.
-	readonly property bool panelRed: cpuUsage >= usageHot || (gpuPresent && ((gpu.util ?? 0) >= usageHot || gpuMemPercent >= vramHot)) || (disk.temp ?? 0) >= diskTempHot
-
-	readonly property int cpuPressure: Math.max(level(cpu.temp ?? 0, cpuTempWarm, cpuTempHot), cpuUsage >= loadWarm ? 1 : 0)
-	readonly property int gpuPressure: gpuPresent ? Math.max(level(gpu.temp ?? 0, gpuTempWarm, gpuTempHot), (gpu.util ?? 0) >= loadWarm ? 1 : 0) : 0
+	readonly property int cpuPressure: Math.max(level(cpu.temp ?? 0, cpuTempWarm, cpuTempHot), level(cpuUsage, usageWarm, usageHot))
+	readonly property int gpuPressure: gpuPresent ? Math.max(level(gpu.temp ?? 0, gpuTempWarm, gpuTempHot), level(gpu.util ?? 0, usageWarm, usageHot), level(gpuMemPercent, vramWarm, vramHot)) : 0
 	readonly property int memPressure: level(memPercent, memWarm, memHot)
-	readonly property int diskPressure: level(diskPercent, diskWarm, diskHot)
+	readonly property int diskPressure: Math.max(level(diskPercent, diskWarm, diskHot), level(disk.temp ?? 0, diskTempWarm, diskTempHot))
 
 	function level(value: real, warm: real, hot: real): int {
 		if (value >= hot)
