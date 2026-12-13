@@ -8,11 +8,27 @@
 #
 # Python rather than a shell script: the socket is abstract (leading NUL), which
 # neither bash nor coreutils can connect to, and socat is not installed.
+#
+# Fortnite (and presumably anything else under Easy Anti-Cheat's Linux v2) loads
+# the layer and opens the socket but never accepts on it: connections pile up in
+# the listen queue and the HUD never hears them. MangoHud greets every client it
+# accepts with `:MangoHudControlVersion=1;`, so no greeting means nobody is
+# listening, and the toggle falls back to MangoHud's own toggle_hud hotkey,
+# sent to the window by Hyprland's send_key_state. That hotkey is read through
+# XQueryKeymap, so it only reaches XWayland windows, which every Proton game is.
+# Measured on Fortnite: the socket queue stayed unread while Shift_R+F12
+# toggled at once.
+#
+# Not wtype: its virtual keyboard brings a keymap of its own, so with Super
+# still held from the bind, Hyprland matched the injected keycodes as super+1
+# and super+Escape and switched workspace and locked the screen.
+# send_key_state delivers straight to the window, past the bind table.
 
 import json
 import os
 import socket
 import subprocess
+import time
 
 
 def listening_pids():
@@ -47,6 +63,37 @@ def descendants(root):
     return out
 
 
+def send_hotkey(address):
+    # Matches toggle_hud in MangoHud.conf. Held for a moment because MangoHud
+    # polls the key state once per frame, and a bare press-and-release can fall
+    # between two frames.
+    def keys(*events):
+        cmds = [
+            f"dispatch hl.dsp.send_key_state({{ mods = '{mods}', key = '{key}', state = '{state}', window = 'address:{address}' }})"
+            for mods, key, state in events
+        ]
+        subprocess.run(["hyprctl", "--batch", " ; ".join(cmds)], capture_output=True, check=False)
+
+    keys(("", "Shift_R", "down"), ("SHIFT", "F12", "down"))
+    time.sleep(0.15)
+    keys(("SHIFT", "F12", "up"), ("", "Shift_R", "up"))
+
+
+def toggle_over_socket(pid):
+    # Only send once MangoHud has greeted us: a `:hud;` left unread in a queue
+    # that is accepted later would toggle the HUD long after the keypress.
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(0.3)
+            s.connect(f"\0mangohud-{pid}")
+            if b"MangoHudControlVersion" not in s.recv(256):
+                return False
+            s.sendall(b":hud;")
+            return True
+    except OSError:
+        return False
+
+
 def notify(msg):
     subprocess.run(["notify-send", "-a", "MangoHud", msg], check=False)
 
@@ -64,13 +111,13 @@ def main():
         notify("Not loaded in this window (OpenGL apps need `mangohud %command%`)")
         return
 
-    for target in targets:
-        try:
-            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
-                s.connect(f"\0mangohud-{target}")
-                s.sendall(b":hud;")
-        except OSError:
-            pass
+    answered = [toggle_over_socket(t) for t in targets]
+    if any(answered):
+        return
+    if window.get("xwayland"):
+        send_hotkey(window["address"])
+    else:
+        notify("Loaded, but not answering its control socket")
 
 
 main()
