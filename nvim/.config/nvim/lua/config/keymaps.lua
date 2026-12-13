@@ -18,12 +18,35 @@ map({ "i", "c" }, "<C-BS>", "<C-w>", { desc = "Delete Word Backward" })
 map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
 map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
 
--- Ctrl+hjkl stays inside nvim and stops at the outer split. Moving to another
--- herdr pane is herdr's own Alt+hjkl; the two are kept apart on purpose.
-map("n", "<C-h>", "<C-w>h", { desc = "Go to Left Window" })
-map("n", "<C-j>", "<C-w>j", { desc = "Go to Lower Window" })
-map("n", "<C-k>", "<C-w>k", { desc = "Go to Upper Window" })
-map("n", "<C-l>", "<C-w>l", { desc = "Go to Right Window" })
+-- Alt+hjkl moves between splits and, at the outer one, on into the next herdr
+-- pane. herdr owns the chord and only forwards it here when nvim is the pane's
+-- foreground process (herdr/.config/herdr/navigate.sh), so this side just has
+-- to notice the split did not change and hand the move back. It leaves Insert,
+-- Visual and Terminal mode first: herdr forwards the chord in every mode, and
+-- arriving in another window still typing into it is never what was meant.
+-- That is a remap through <C-\><C-n> rather than leaving the mode from inside
+-- the Lua callback: a callback fired from Insert returns to Insert afterwards.
+-- --pane rather than --current: from inside a pane, --current can resolve to
+-- whichever pane the UI has focused, which is not always this one.
+local herdr_dirs = { h = "left", j = "down", k = "up", l = "right" }
+for key, dir in pairs(herdr_dirs) do
+  map({ "i", "x", "t" }, "<M-" .. key .. ">", "<C-\\><C-n><M-" .. key .. ">", { remap = true })
+  map("n", "<M-" .. key .. ">", function()
+    local from = vim.api.nvim_get_current_win()
+    vim.cmd.wincmd(key)
+    if from == vim.api.nvim_get_current_win() and vim.env.HERDR_PANE_ID then
+      vim.system({ "herdr", "pane", "focus", "--direction", dir, "--pane", vim.env.HERDR_PANE_ID })
+    end
+  end, { desc = "Go to " .. dir .. " Window or herdr Pane" })
+end
+
+-- Ctrl+hjkl does nothing, to break the old habit of moving between splits with
+-- it. Removing the maps would not be enough: nvim's own <C-h>/<C-j> still move
+-- the cursor and <C-l> redraws, so a reflexive press would silently do those.
+map("n", "<C-h>", "<Nop>", { silent = true })
+map("n", "<C-j>", "<Nop>", { silent = true })
+map("n", "<C-k>", "<Nop>", { silent = true })
+map("n", "<C-l>", "<Nop>", { silent = true })
 
 map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase Window Height" })
 map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })

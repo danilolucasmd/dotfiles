@@ -1153,11 +1153,14 @@ at all.
 **tmux is gone** — package, config, plugin list and stow entry. Anything that
 integrated with it went with it:
 
-- There is no vim-tmux-navigator equivalent any more. Ctrl+hjkl moves between
-  nvim splits and stops at the outer one; Alt+hjkl is herdr's and moves between
-  panes. Keeping the two apart avoids asking herdr which program owns the
-  pane, which (via `herdr pane process-info`) cost around 100ms per keypress
-  and made pane switching feel sluggish.
+- vim-tmux-navigator is replaced by a small herdr version of the same idea.
+  Alt+hjkl is bound in herdr to `herdr/.config/herdr/navigate.sh`, which asks
+  `herdr pane process-info` whether nvim owns the focused pane. If it does, the
+  chord is forwarded to nvim, whose `<M-hjkl>` moves between splits and calls
+  `herdr pane focus` once there is no split left that way; otherwise it is a
+  plain pane move. An earlier herdr took around 100ms for `process-info` and
+  this was abandoned as sluggish; on herdr 0.9.5 the whole keypress costs 5 to
+  10ms. Ctrl+hjkl is mapped to nothing in nvim, to break the old habit.
 - `claudecode.nvim`'s "jump to the Claude pane" binding uses
   `herdr pane focus --current --direction right`.
 - The fzf-tab completion menu renders inline. `ftb-tmux-popup` drew it in a
