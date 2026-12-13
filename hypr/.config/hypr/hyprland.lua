@@ -32,6 +32,13 @@ hl.env("GBM_BACKEND", "nvidia-drm")
 hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
 hl.env("STEAM_FORCE_DESKTOPUI_SCALING", "1")
 
+-- MangoHud's Vulkan layer in every Vulkan app, so no game needs a launch
+-- option for it. MangoHud.conf starts it hidden and super+g shows it; while
+-- hidden it only timestamps frames, which costs nothing measurable. Set here
+-- and not in environment.d because Steam, the thing that matters, is started
+-- from the session.
+hl.env("MANGOHUD", "1")
+
 -- Icon theme for the quickshell bar's system tray. Qt has no icon theme of its
 -- own here, so symbolic tray icons (fcitx5's keyboard) would render black on
 -- the dark bar or not at all; breeze-dark ships light variants built for it.
@@ -403,6 +410,11 @@ bind("ALT + Tab", "Cycle windows", function()
 end)
 
 bind(mainMod .. " + Escape", "Lock screen", sh(home .. "/.config/hypr/scripts/lock.sh"))
+
+-- MangoHud on the focused window: fps, frametime and the 1% / 0.1% lows. It
+-- goes through the per-process control socket rather than MangoHud's own
+-- toggle_hud hotkey, which only reads keys reliably under XWayland.
+bind(mainMod .. " + G", "Toggle MangoHud overlay", sh(home .. "/.config/hypr/scripts/mangohud-toggle.py"))
 
 -- Lid switch. logind is configured to ignore the lid (install.sh writes the
 -- drop-in), so the whole policy (lock, blank, suspend, or nothing at all) is

@@ -1871,6 +1871,7 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
   <kbd>Enter</kbd> on a folder saves into it, and <kbd>Enter</kbd> on a file
   saves beside it under the suggested name, never over it (`yazi-picker.sh`). Apps that draw their own dialog, like
   Steam, are unaffected
+- <kbd>Super</kbd> <kbd>G</kbd> shows MangoHud (fps, frametime graph, average, 1% and 0.1% lows, CPU and GPU load) on the focused window. `MANGOHUD=1` is set for the whole session, so every Vulkan app, which includes every Proton game, carries the HUD hidden with no launch option, and the bind flips it through that process's control socket (`hypr/.config/hypr/scripts/mangohud-toggle.py`). OpenGL games still need `mangohud %command%` as a launch option. The config is `mangohud/.config/MangoHud/MangoHud.conf`, and an app that misbehaves with the layer goes in its `blacklist=`
 - The NAS (pinas, a Raspberry Pi running OpenMediaVault) is mounted at `~/NAS`
   by a systemd automount that `install.sh` writes into `/etc/fstab`, so it is an
   ordinary folder to yazi and everything else; <kbd>g</kbd> <kbd>n</kbd> goes

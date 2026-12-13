@@ -674,7 +674,9 @@ pac \
   zathura-pdf-mupdf \
   rclone \
   cifs-utils \
-  steam
+  steam \
+  mangohud \
+  lib32-mangohud
 
 # The package cache otherwise keeps every version pacman ever downloaded; it had
 # reached 23G when this was added. paccache.timer (pacman-contrib) runs weekly
@@ -1334,7 +1336,7 @@ sudo stow -t / sddm
 
 echo "==> Applying user dotfiles"
 resolve_stow_conflicts \
-  btop fastfetch ghostty git hypr lazygit mpv nvim scripts sounds \
+  btop fastfetch ghostty git hypr lazygit mangohud mpv nvim scripts sounds \
   portal quickshell tensaku udiskie vtrim wallpapers wireplumber xcompose yazi zathura zsh
 stow \
   btop \
@@ -1343,6 +1345,7 @@ stow \
   git \
   hypr \
   lazygit \
+  mangohud \
   mpv \
   nvim \
   portal \
