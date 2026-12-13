@@ -205,76 +205,22 @@ Snacks.toggle.indent():map("<leader>ug")
 Snacks.toggle.inlay_hints():map("<leader>uh")
 Snacks.toggle.zoom():map("<leader>wm")
 
--- The whole diff inline in the window being edited, hunk-style but without
--- opening anything: gitsigns' unified diffthis draws the removed lines in place
--- and tints what was added, against the index like the signs are. It is the
--- real buffer underneath, so editing carries on as normal, with ]h / [h moving
--- between hunks. gitsigns ties a view to one window and buffer, so the toggle is
--- a global mode that reopens the view in whichever file window is entered.
-local function show_inline_diff()
-  local buf = vim.api.nvim_get_current_buf()
-  local bcache = require("gitsigns.cache").cache[buf]
-  -- Option changes like toggle_numhl drop compare_text; on_update reopens the view once it is rebuilt.
-  if
-    vim.g.inline_diff
-    and not vim.wo.diff
-    and vim.bo[buf].buftype == ""
-    and bcache
-    and bcache.compare_text
-    and not require("gitsigns.unified").get_view()
-  then
-    require("gitsigns").diffthis(nil, { unified = true })
-  end
-end
-
-vim.api.nvim_create_autocmd("BufEnter", {
-  group = vim.api.nvim_create_augroup("user_inline_diff", { clear = true }),
-  callback = function()
-    vim.schedule(show_inline_diff)
-  end,
-})
-
--- A file opened for the first time attaches after BufEnter, so its first update
--- opens the view. A commit that leaves the buffer clean closes it until new
--- hunks appear. The User GitSignsUpdate event only tracks unstaged hunks, so it
--- stays silent when staged ones are committed.
-require("gitsigns.manager").on_update(function(ctx)
-  local clean = #(ctx.bcache.hunks or {}) == 0 and #(ctx.bcache.hunks_staged or {}) == 0
-  vim.schedule(function()
-    if not clean then
-      if vim.api.nvim_get_current_buf() == ctx.bufnr then
-        show_inline_diff()
-      end
-      return
-    end
-    local unified = require("gitsigns.unified")
-    for _, win in ipairs(vim.api.nvim_list_wins()) do
-      local view = unified.get_view(win)
-      if view and view.buf == ctx.bufnr then
-        unified.close(win)
-      end
-    end
-  end)
-end)
-
+-- Inline diff (gitsigns' unified view, as a global mode); see util/inline_diff.lua.
+local inline_diff = require("util.inline_diff")
 Snacks.toggle({
   name = "Inline Diff",
-  get = function()
-    return vim.g.inline_diff == true
-  end,
-  set = function(state)
-    vim.g.inline_diff = state
-    require("gitsigns").toggle_numhl(state)
-    if state then
-      show_inline_diff()
-      return
-    end
-    local unified = require("gitsigns.unified")
-    for _, win in ipairs(vim.api.nvim_list_wins()) do
-      unified.close(win)
-    end
-  end,
+  get = inline_diff.enabled,
+  set = inline_diff.set,
 }):map("<leader>gv")
+
+-- Only the changed lines and a few of context, the rest folded into dividers
+-- like a GitHub diff, as a global mode; see util/changes_only.lua.
+local changes_only = require("util.changes_only")
+Snacks.toggle({
+  name = "Changes Only",
+  get = changes_only.enabled,
+  set = changes_only.set,
+}):map("<leader>gc")
 
 -- The same comparison side by side: the staged version opens read-only in a
 -- vertical split on the left, in vim's diff mode, with ]c / [c between changes.

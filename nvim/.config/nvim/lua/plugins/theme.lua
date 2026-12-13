@@ -26,6 +26,10 @@ local diff_hl = {
   GitSignsVirtLnum = { fg = "#ff6188", bg = "#4a2a31" },
   GitSignsAddNr = { fg = "#a9dc76", bg = "#33402b" },
   GitSignsChangeNr = { fg = "#a9dc76", bg = "#33402b" },
+  -- The dividers that stand in for the unchanged lines (<leader>gc).
+  ChangesOnlyDivider = { bg = "#1f3a52" },
+  ChangesOnlyCount = { fg = "#78dce8", bg = "#1f3a52" },
+  ChangesOnlyHead = { fg = "#948a8b", bg = "#1f3a52" },
   -- Explorer mark for a file with both staged and unstaged changes.
   SnacksPickerGitStatusPartial = { fg = "#ffd866" },
 }
