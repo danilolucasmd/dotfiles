@@ -52,6 +52,16 @@ Singleton {
 	// is never red; it earns amber only so that a glance at the bar can tell a
 	// busy machine from an idle one.
 	readonly property int loadWarm: 95
+	// The panel's own bands, for the figures that are about how much is left
+	// rather than whether anything is wrong: processor and GPU usage, per core
+	// too, video memory, and the NVMe's temperature. They live here and not in
+	// the panel because the glyph has to know when one of them has gone red.
+	readonly property int usageWarm: 80
+	readonly property int usageHot: 95
+	readonly property int vramWarm: 85
+	readonly property int vramHot: 95
+	readonly property int diskTempWarm: 60
+	readonly property int diskTempHot: 70
 
 	// ------------------------------------------------------------------
 	// Derived from two samples
@@ -103,14 +113,18 @@ Singleton {
 	// ------------------------------------------------------------------
 	// Pressure
 	//
-	// What the bar glyph colours on. Deliberately not the same thing as the
-	// panel's meters: a meter is asking "how much of this is in use", and this
-	// is asking "is anything wrong". Heat and a filesystem running out are
-	// wrong; a busy processor is a processor doing its job, so load can raise
-	// this to amber but never to red.
+	// What the bar glyph colours on. Amber is deliberately not the same thing
+	// as the panel's meters: a meter is asking "how much of this is in use",
+	// and amber is asking "is anything wrong", so a meter past 80% does not
+	// tint the glyph. Red is the exception. Anything the panel paints red
+	// turns the glyph red too, because otherwise a pegged core or a full
+	// GPU sits unnoticed behind a calm icon.
 	// ------------------------------------------------------------------
 
-	readonly property int pressure: Math.max(cpuPressure, gpuPressure, memPressure, diskPressure)
+	readonly property int pressure: Math.max(cpuPressure, gpuPressure, memPressure, diskPressure, panelRed ? 2 : 0)
+
+	readonly property real busiestCore: coreUsage.length > 0 ? Math.max(...coreUsage) : 0
+	readonly property bool panelRed: cpuUsage >= usageHot || busiestCore >= usageHot || (gpuPresent && ((gpu.util ?? 0) >= usageHot || gpuMemPercent >= vramHot)) || (disk.temp ?? 0) >= diskTempHot
 
 	readonly property int cpuPressure: Math.max(level(cpu.temp ?? 0, cpuTempWarm, cpuTempHot), cpuUsage >= loadWarm ? 1 : 0)
 	readonly property int gpuPressure: gpuPresent ? Math.max(level(gpu.temp ?? 0, gpuTempWarm, gpuTempHot), (gpu.util ?? 0) >= loadWarm ? 1 : 0) : 0

@@ -113,7 +113,7 @@ Panel {
 		// 100% is a compile, not a fault, so the first band is wide and the
 		// red one only opens where the machine has genuinely run out of
 		// processor to give.
-		accent: root.ramp(PerformanceState.cpuUsage, 80, 95)
+		accent: root.ramp(PerformanceState.cpuUsage, PerformanceState.usageWarm, PerformanceState.usageHot)
 
 		// One bar per core. The aggregate hides the case this is here for: a
 		// single-threaded job pinning one core of six reads as 17% on the
@@ -142,7 +142,7 @@ Panel {
 
 						height: Math.max(2, Math.min(1, parent.modelData / 100) * parent.height)
 						radius: parent.radius
-						color: root.ramp(parent.modelData, 80, 95)
+						color: root.ramp(parent.modelData, PerformanceState.usageWarm, PerformanceState.usageHot)
 
 						Behavior on height {
 							NumberAnimation {
@@ -198,7 +198,7 @@ Panel {
 		label: "GPU"
 		detail: PerformanceState.gpu?.name ?? ""
 		value: PerformanceState.gpu?.util ?? 0
-		accent: root.ramp(PerformanceState.gpu?.util ?? 0, 80, 95)
+		accent: root.ramp(PerformanceState.gpu?.util ?? 0, PerformanceState.usageWarm, PerformanceState.usageHot)
 
 		// Video memory is the one that actually runs out, and it runs out
 		// abruptly -- a scene that no longer fits does not slow down, it
@@ -208,7 +208,7 @@ Panel {
 			Layout.topMargin: 2
 
 			value: PerformanceState.gpuMemPercent
-			accent: root.ramp(PerformanceState.gpuMemPercent, 85, 95)
+			accent: root.ramp(PerformanceState.gpuMemPercent, PerformanceState.vramWarm, PerformanceState.vramHot)
 			// Thinner than the section's own meter: this is the subsidiary
 			// reading, and two identical bars would read as two equals.
 			implicitHeight: 4
@@ -345,7 +345,7 @@ Panel {
 				// nothing here: its temperature is behind SMART, which needs
 				// root and can stall a sleeping disk for seconds.
 				text: PerformanceState.formatTemp(PerformanceState.disk.temp ?? 0)
-				color: root.tempColor(PerformanceState.disk.temp ?? 0, 60, 70)
+				color: root.tempColor(PerformanceState.disk.temp ?? 0, PerformanceState.diskTempWarm, PerformanceState.diskTempHot)
 			}
 		}
 

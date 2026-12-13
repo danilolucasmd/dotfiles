@@ -11,7 +11,9 @@ import qs.components
 // What it colours on is pressure rather than usage -- see PerformanceState.
 // A compile pinning all six cores turns this amber, because a saturated
 // machine is worth knowing about; only heat and a filesystem running out turn
-// it red, because those are the two that do not resolve themselves.
+// it red, because those are the two that do not resolve themselves. Anything
+// the panel itself shows in red turns it red as well, so opening the panel
+// never turns up a red figure the glyph kept quiet about.
 BarItem {
 	id: root
 
