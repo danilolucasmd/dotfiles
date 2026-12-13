@@ -39,8 +39,9 @@
     }
   },
   "theme": "auto",
-  "editorMode": "normal",
+  "editorMode": "vim",
   "preferredNotifChannel": "ghostty",
+  "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "autoMode": {
