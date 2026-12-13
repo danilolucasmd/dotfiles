@@ -123,8 +123,10 @@ Singleton {
 
 	readonly property int pressure: Math.max(cpuPressure, gpuPressure, memPressure, diskPressure, panelRed ? 2 : 0)
 
-	readonly property real busiestCore: coreUsage.length > 0 ? Math.max(...coreUsage) : 0
-	readonly property bool panelRed: cpuUsage >= usageHot || busiestCore >= usageHot || (gpuPresent && ((gpu.util ?? 0) >= usageHot || gpuMemPercent >= vramHot)) || (disk.temp ?? 0) >= diskTempHot
+	// The per-core bars are the one red this leaves out: a single core pinned
+	// is what any single-threaded job looks like, and the strip is there to
+	// show where the load sits rather than to raise an alarm about it.
+	readonly property bool panelRed: cpuUsage >= usageHot || (gpuPresent && ((gpu.util ?? 0) >= usageHot || gpuMemPercent >= vramHot)) || (disk.temp ?? 0) >= diskTempHot
 
 	readonly property int cpuPressure: Math.max(level(cpu.temp ?? 0, cpuTempWarm, cpuTempHot), cpuUsage >= loadWarm ? 1 : 0)
 	readonly property int gpuPressure: gpuPresent ? Math.max(level(gpu.temp ?? 0, gpuTempWarm, gpuTempHot), (gpu.util ?? 0) >= loadWarm ? 1 : 0) : 0
