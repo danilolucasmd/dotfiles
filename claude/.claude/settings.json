@@ -29,9 +29,17 @@
     "command": "bash ~/.config/quickshell/scripts/agent-usage-statusline.sh"
   },
   "enabledPlugins": {
-    "rust-analyzer-lsp@claude-plugins-official": true
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "open-link@claude-open-link": true
   },
-  "extraKnownMarketplaces": {},
+  "extraKnownMarketplaces": {
+    "claude-open-link": {
+      "source": {
+        "source": "github",
+        "repo": "danilolucasmd/claude-open-link"
+      }
+    }
+  },
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
@@ -39,7 +47,7 @@
     }
   },
   "theme": "auto",
-  "editorMode": "vim",
+  "editorMode": "normal",
   "preferredNotifChannel": "ghostty",
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,

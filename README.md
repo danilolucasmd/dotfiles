@@ -1241,6 +1241,12 @@ which drops a versioned binary in `~/.local/share/claude` and links it into
 `~/.local/bin` — which `.zshrc` puts on `PATH` (rather than relying on
 `~/.profile`, which the installer writes and which is not in this repo).
 
+### open-link
+
+[claude-open-link](https://github.com/danilolucasmd/claude-open-link) is our own plugin, and adds `/open`: it reads the links in Claude's last reply and opens one with `xdg-open`, straight from the client with no model turn. One link opens at once, two to four bring up a picker, and with more it lists them numbered for `/open N`. It is the counterpart to `/copy` for links that are meant to be opened rather than pasted, and it exists because a long link drawn in the terminal is hard-wrapped at the pane width, so selecting it by hand never yields a working URL.
+
+The repo is its own marketplace, so it is wired in exactly like caveman below: `extraKnownMarketplaces."claude-open-link"` and `enabledPlugins."open-link@claude-open-link"` in `settings.json` declare it, and `install.sh` runs `claude plugin marketplace add danilolucasmd/claude-open-link` and `claude plugin install open-link@claude-open-link --scope user` to actually clone and register it, each skipped when already done. Changes to the plugin itself happen in that repo (cloned at `~/Code/claude-open-link`); `claude plugin marketplace update claude-open-link` pulls a new release onto this machine.
+
 ### caveman
 
 [caveman](https://github.com/JuliusBrussee/caveman) is a plugin that makes Claude answer in clipped, telegraphic prose — the same technical content in far fewer output tokens. Two keys in `settings.json` carry it: `extraKnownMarketplaces.caveman` names the GitHub repo the plugin comes from, and `enabledPlugins."caveman@caveman"` turns it on.

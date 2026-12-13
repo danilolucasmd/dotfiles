@@ -1470,6 +1470,26 @@ if [[ -x "$CLAUDE_BIN" ]]; then
   fi
 fi
 
+# open-link is our own Claude Code plugin: /open opens a link from Claude's
+# last reply with xdg-open, without spending a model turn on it. It lives in
+# its own repo, which doubles as its marketplace, and is declared in the
+# stowed settings.json the same way caveman is; these two commands do the
+# cloning and registering those declarations cannot do on their own.
+# Source: https://github.com/danilolucasmd/claude-open-link
+if [[ -x "$CLAUDE_BIN" ]]; then
+  if ! "$CLAUDE_BIN" plugin marketplace list 2>/dev/null |
+    grep -q 'danilolucasmd/claude-open-link'; then
+    try "open-link marketplace" \
+      "$CLAUDE_BIN" plugin marketplace add danilolucasmd/claude-open-link
+  fi
+
+  if ! "$CLAUDE_BIN" plugin list 2>/dev/null |
+    grep -q 'open-link@claude-open-link'; then
+    try "open-link plugin" \
+      "$CLAUDE_BIN" plugin install open-link@claude-open-link --scope user
+  fi
+fi
+
 # caveman resolves its default mode from, in order: $CAVEMAN_DEFAULT_MODE, a
 # checked-in .caveman.json in the repo being worked on, this user config, and
 # finally its own built-in default -- which happens to be `full` today, so
