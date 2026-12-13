@@ -4,7 +4,7 @@
 -- real buffer underneath, so editing carries on as normal, with ]h / [h moving
 -- between hunks. gitsigns ties a view to one window and buffer, so the toggle is
 -- a global mode that reopens the view in whichever file window is entered.
--- Toggled with <leader>gv, and switched on by turning on the explorer's M
+-- Toggled with <leader>gv, and switched off by turning on the explorer's M
 -- filter (lua/plugins/snacks.lua).
 local M = {}
 
