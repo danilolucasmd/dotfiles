@@ -1,10 +1,18 @@
 local map = vim.keymap.set
 
--- Arrow keys do nothing in any mode: hjkl or nothing.
-map({ "", "i" }, "<Up>", "<Nop>", { silent = true })
-map({ "", "i" }, "<Down>", "<Nop>", { silent = true })
-map({ "", "i" }, "<Left>", "<Nop>", { silent = true })
-map({ "", "i" }, "<Right>", "<Nop>", { silent = true })
+-- Arrow keys do nothing outside Insert mode: hjkl or nothing. Insert mode keeps
+-- them, since leaving it just to move a few characters costs more than it saves.
+map("", "<Up>", "<Nop>", { silent = true })
+map("", "<Down>", "<Nop>", { silent = true })
+map("", "<Left>", "<Nop>", { silent = true })
+map("", "<Right>", "<Nop>", { silent = true })
+
+-- Ghostty sends Ctrl+Backspace as ESC DEL (see its config), which nvim reads as
+-- <M-BS>. An unmapped Meta key in Insert mode acts as <Esc> followed by the key,
+-- so without this it drops to Normal mode and the DEL moves the cursor left.
+-- <C-BS> covers terminals that report the chord itself.
+map({ "i", "c" }, "<M-BS>", "<C-w>", { desc = "Delete Word Backward" })
+map({ "i", "c" }, "<C-BS>", "<C-w>", { desc = "Delete Word Backward" })
 
 -- j/k move by screen line on wrapped text, unless given a count.
 map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
