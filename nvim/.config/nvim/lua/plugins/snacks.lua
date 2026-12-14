@@ -221,6 +221,15 @@ return {
                 if picker.opts.changed_only then
                   picker.opts.hidden_before_changed_only = picker.opts.hidden
                   picker.opts.hidden = true
+                  -- M means reviewing, so the review modes come on with it:
+                  -- the inline diff (<leader>gv) and only the changed lines
+                  -- (<leader>gc). Both are global and stay on after M is
+                  -- turned off again, until toggled by hand.
+                  for _, mode in ipairs({ "util.inline_diff", "util.changes_only" }) do
+                    if not require(mode).enabled() then
+                      require(mode).set(true)
+                    end
+                  end
                 else
                   picker.opts.hidden = picker.opts.hidden_before_changed_only
                 end
