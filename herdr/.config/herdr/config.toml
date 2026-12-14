@@ -69,6 +69,32 @@ type = "shell"
 command = "~/.config/herdr/navigate.sh right"
 description = "Focus pane right (through nvim splits)"
 
+# Swap the focused pane with its neighbour with Cmd+Shift+hjkl. Karabiner remaps
+# it in Ghostty to Cmd+Ctrl+Shift+hjkl, since Alt+Shift+hjkl belongs to AeroSpace.
+[[keys.command]]
+key = "cmd+ctrl+shift+h"
+type = "shell"
+command = "herdr pane swap --direction left --current"
+description = "Swap pane left"
+
+[[keys.command]]
+key = "cmd+ctrl+shift+j"
+type = "shell"
+command = "herdr pane swap --direction down --current"
+description = "Swap pane down"
+
+[[keys.command]]
+key = "cmd+ctrl+shift+k"
+type = "shell"
+command = "herdr pane swap --direction up --current"
+description = "Swap pane up"
+
+[[keys.command]]
+key = "cmd+ctrl+shift+l"
+type = "shell"
+command = "herdr pane swap --direction right --current"
+description = "Swap pane right"
+
 # Resize the focused pane's split with Cmd+, / Cmd+. (horizontal: moves the shared
 # split boundary left / right) and Cmd+Shift+, / Cmd+Shift+. (vertical: up / down).
 # herdr's default step is ~12 columns per press. Karabiner remaps in Ghostty:
