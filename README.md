@@ -1161,6 +1161,8 @@ integrated with it went with it:
   plain pane move. An earlier herdr took around 100ms for `process-info` and
   this was abandoned as sluggish; on herdr 0.9.5 the whole keypress costs 5 to
   10ms. Ctrl+hjkl is mapped to nothing in nvim, to break the old habit.
+  Alt+Shift+hjkl swaps the focused pane with its neighbour that way, through
+  herdr's own `swap_pane_*` actions rather than navigate.sh.
 - `claudecode.nvim`'s "jump to the Claude pane" binding uses
   `herdr pane focus --current --direction right`.
 - The fzf-tab completion menu renders inline. `ftb-tmux-popup` drew it in a
