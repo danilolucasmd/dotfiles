@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# super+g: show or hide MangoHud on the focused window.
+# super+g: show or hide MangoHud on the focused window. With `reset`
+# (super+shift+g), clear its average and 1% / 0.1% lows instead.
 #
 # MangoHud.conf gives every process its own control socket, @mangohud-<pid>,
 # and `:hud;` on it flips no_display. The window's own pid is not always the
@@ -28,6 +29,7 @@ import json
 import os
 import socket
 import subprocess
+import sys
 import time
 
 
@@ -63,10 +65,10 @@ def descendants(root):
     return out
 
 
-def send_hotkey(address):
-    # Matches toggle_hud in MangoHud.conf. Held for a moment because MangoHud
-    # polls the key state once per frame, and a bare press-and-release can fall
-    # between two frames.
+def send_hotkey(address, key):
+    # Shift_R plus `key`, matching toggle_hud and reset_fps_metrics in
+    # MangoHud.conf. Held for a moment because MangoHud polls the key state
+    # once per frame, and a bare press-and-release can fall between two frames.
     def keys(*events):
         cmds = [
             f"dispatch hl.dsp.send_key_state({{ mods = '{mods}', key = '{key}', state = '{state}', window = 'address:{address}' }})"
@@ -74,9 +76,9 @@ def send_hotkey(address):
         ]
         subprocess.run(["hyprctl", "--batch", " ; ".join(cmds)], capture_output=True, check=False)
 
-    keys(("", "Shift_R", "down"), ("SHIFT", "F12", "down"))
+    keys(("", "Shift_R", "down"), ("SHIFT", key, "down"))
     time.sleep(0.15)
-    keys(("SHIFT", "F12", "up"), ("", "Shift_R", "up"))
+    keys(("SHIFT", key, "up"), ("", "Shift_R", "up"))
 
 
 def toggle_over_socket(pid):
@@ -111,11 +113,20 @@ def main():
         notify("Not loaded in this window (OpenGL apps need `mangohud %command%`)")
         return
 
+    # The control socket has no command for resetting the metrics, so reset
+    # always goes through the hotkey, which only XWayland windows hear.
+    if len(sys.argv) > 1 and sys.argv[1] == "reset":
+        if window.get("xwayland"):
+            send_hotkey(window["address"], "F9")
+        else:
+            notify("Resetting the lows only reaches XWayland windows")
+        return
+
     answered = [toggle_over_socket(t) for t in targets]
     if any(answered):
         return
     if window.get("xwayland"):
-        send_hotkey(window["address"])
+        send_hotkey(window["address"], "F12")
     else:
         notify("Loaded, but not answering its control socket")
 

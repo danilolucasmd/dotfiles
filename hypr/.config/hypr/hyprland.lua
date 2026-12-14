@@ -415,6 +415,7 @@ bind(mainMod .. " + Escape", "Lock screen", sh(home .. "/.config/hypr/scripts/lo
 -- goes through the per-process control socket rather than MangoHud's own
 -- toggle_hud hotkey, which only reads keys reliably under XWayland.
 bind(mainMod .. " + G", "Toggle MangoHud overlay", sh(home .. "/.config/hypr/scripts/mangohud-toggle.py"))
+bind(mainMod .. " + SHIFT + G", "Reset MangoHud fps metrics", sh(home .. "/.config/hypr/scripts/mangohud-toggle.py reset"))
 
 -- Lid switch. logind is configured to ignore the lid (install.sh writes the
 -- drop-in), so the whole policy (lock, blank, suspend, or nothing at all) is
