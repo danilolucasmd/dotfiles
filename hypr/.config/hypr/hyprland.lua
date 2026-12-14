@@ -518,6 +518,15 @@ hl.window_rule({
     border_size = 0,
 })
 
+-- Floating windows already stand apart from the tiles by their shadow and
+-- position, so the focus border adds nothing there but a hard 1px outline
+-- around dialogs and pickers.
+hl.window_rule({
+    name = "no-border-floating",
+    match = { float = true },
+    border_size = 0,
+})
+
 hl.window_rule({
     name = "suppress-maximize-events",
     match = { class = ".*" },
