@@ -28,13 +28,25 @@ map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, 
 -- the Lua callback: a callback fired from Insert returns to Insert afterwards.
 -- --pane rather than --current: from inside a pane, --current can resolve to
 -- whichever pane the UI has focused, which is not always this one.
+-- The neighbour is looked up from the split under a window-relative float
+-- rather than with a plain :wincmd. The Snacks explorer is such a float over a
+-- layout split, and :wincmd from a float ignores where it sits: from the
+-- explorer, Alt+h jumped right to the buffer instead of on to the herdr pane.
 local herdr_dirs = { h = "left", j = "down", k = "up", l = "right" }
 for key, dir in pairs(herdr_dirs) do
   map({ "i", "x", "t" }, "<M-" .. key .. ">", "<C-\\><C-n><M-" .. key .. ">", { remap = true })
   map("n", "<M-" .. key .. ">", function()
-    local from = vim.api.nvim_get_current_win()
-    vim.cmd.wincmd(key)
-    if from == vim.api.nvim_get_current_win() and vim.env.HERDR_PANE_ID then
+    local win = vim.api.nvim_get_current_win()
+    local cfg = vim.api.nvim_win_get_config(win)
+    if cfg.relative == "win" and cfg.win then
+      win = cfg.win
+    end
+    local target = vim.api.nvim_win_call(win, function()
+      return vim.fn.win_getid(vim.fn.winnr(key))
+    end)
+    if target ~= win then
+      vim.api.nvim_set_current_win(target)
+    elseif vim.env.HERDR_PANE_ID then
       vim.system({ "herdr", "pane", "focus", "--direction", dir, "--pane", vim.env.HERDR_PANE_ID })
     end
   end, { desc = "Go to " .. dir .. " Window or herdr Pane" })

@@ -79,12 +79,14 @@ return {
       words = { enabled = true },
       picker = {
         enabled = true,
-        -- Snacks toggles hidden files on Alt+h, but herdr takes Alt+h for pane
-        -- focus before nvim ever sees it. Alt+Shift+H is the same letter and
-        -- free; Alt+i (gitignored files) does not clash and stays as it is.
+        -- Snacks toggles hidden files on Alt+h, buffer-locally, which shadows
+        -- the global <M-h> that moves to the split or herdr pane on the left
+        -- (lua/config/keymaps.lua), so Alt+h in the explorer never left it.
+        -- false unbinds it; the toggle stays on Alt+Shift+H, and on H in the
+        -- explorer. Alt+i (gitignored files) does not clash and stays as it is.
         win = {
-          input = { keys = { ["<a-H>"] = { "toggle_hidden", mode = { "i", "n" } } } },
-          list = { keys = { ["<a-H>"] = "toggle_hidden" } },
+          input = { keys = { ["<a-h>"] = false, ["<a-H>"] = { "toggle_hidden", mode = { "i", "n" } } } },
+          list = { keys = { ["<a-h>"] = false, ["<a-H>"] = "toggle_hidden" } },
         },
         sources = {
           explorer = {
