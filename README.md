@@ -1856,7 +1856,9 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
 - yazi remembers the sort, linemode and hidden-files toggle per directory
   (`pref-by-location.yazi`, pinned in `package.toml`): whatever <kbd>,</kbd>,
   <kbd>m</kbd> or <kbd>.</kbd> last set in a folder comes back the next time it
-  opens, and <kbd>,</kbd> <kbd>R</kbd> forgets it. The choices are saved to
+  opens, and <kbd>,</kbd> <kbd>R</kbd> forgets it. A folder with nothing saved
+  shows each entry's modified date (`linemode = "mtime"` in `yazi.toml`). The
+  choices are saved to
   `~/.local/state/yazi/pref-by-location`, outside the repo, so re-sorting never
   leaves a diff here
 - <kbd>c</kbd> <kbd>p</kbd> in yazi sends the selected files, or the hovered

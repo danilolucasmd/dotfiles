@@ -39,3 +39,7 @@ prepend_rules = [
 # the preset's, and the , sort keys leave it alone, so it holds for all of them.
 [mgr]
 sort_dir_first = false
+# Modified date beside every entry wherever pref-by-location has nothing saved
+# (the preset shows nothing). mtime, not size: it comes from the stat yazi does
+# anyway, where a folder's size means walking everything inside it.
+linemode = "mtime"
