@@ -106,6 +106,7 @@ gy                         -> goto type definition
 <leader>gf                 -> git file history
 <leader>gb                 -> git blame line
 <leader>gB                 -> git browse
+<leader>gn / <leader>gp    -> next / prev hunk
 <leader>gv                 -> toggle inline diff
 <leader>gV                 -> toggle side-by-side diff
 <leader>gc                 -> toggle changes only

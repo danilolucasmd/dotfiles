@@ -14,6 +14,21 @@ require("gitsigns").setup({
     topdelete = { text = "" },
     changedelete = { text = "▎" },
   },
+  on_attach = function(buffer)
+    local gs = package.loaded.gitsigns
+    -- In vim's diff mode (<leader>gV) the hunks are vim's own, so ]c / [c.
+    local function nav(dir, key)
+      return function()
+        if vim.wo.diff then
+          vim.cmd.normal({ key, bang = true })
+        else
+          gs.nav_hunk(dir)
+        end
+      end
+    end
+    vim.keymap.set("n", "<leader>gn", nav("next", "]c"), { buffer = buffer, desc = "Next Hunk" })
+    vim.keymap.set("n", "<leader>gp", nav("prev", "[c"), { buffer = buffer, desc = "Prev Hunk" })
+  end,
 })
 
 -- Inline diff, as a global mode; see util/inline_diff.lua.
