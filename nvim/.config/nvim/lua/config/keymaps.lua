@@ -7,10 +7,10 @@ map("", "<Down>", "<Nop>", { silent = true })
 map("", "<Left>", "<Nop>", { silent = true })
 map("", "<Right>", "<Nop>", { silent = true })
 
--- Ghostty sends Ctrl+Backspace as ESC DEL (see its config), which nvim reads as
--- <M-BS>. An unmapped Meta key in Insert mode acts as <Esc> followed by the key,
--- so without this it drops to Normal mode and the DEL moves the cursor left.
--- <C-BS> covers terminals that report the chord itself.
+-- Ghostty sends Ctrl+Backspace as ESC DEL (see its config) so it deletes a word
+-- in every terminal app, and nvim reads that as <M-BS>. An unmapped Meta key in
+-- Insert mode acts as <Esc> followed by the key, so without this it drops to
+-- Normal mode and the DEL moves the cursor left.
 map({ "i", "c" }, "<M-BS>", "<C-w>", { desc = "Delete Word Backward" })
 map({ "i", "c" }, "<C-BS>", "<C-w>", { desc = "Delete Word Backward" })
 

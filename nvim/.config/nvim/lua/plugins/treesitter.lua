@@ -72,19 +72,17 @@ return {
     config = function()
       require("nvim-treesitter-textobjects").setup({ move = { set_jumps = true } })
 
+      -- ]c / [c are left to vim's own next/prev change, which only means
+      -- anything in diff mode.
       local moves = {
-        goto_next_start = { ["]f"] = "@function.outer", ["]c"] = "@class.outer", ["]a"] = "@parameter.inner" },
+        goto_next_start = { ["]f"] = "@function.outer", ["]a"] = "@parameter.inner" },
         goto_next_end = { ["]F"] = "@function.outer", ["]C"] = "@class.outer", ["]A"] = "@parameter.inner" },
-        goto_previous_start = { ["[f"] = "@function.outer", ["[c"] = "@class.outer", ["[a"] = "@parameter.inner" },
+        goto_previous_start = { ["[f"] = "@function.outer", ["[a"] = "@parameter.inner" },
         goto_previous_end = { ["[F"] = "@function.outer", ["[C"] = "@class.outer", ["[A"] = "@parameter.inner" },
       }
       for method, keymaps in pairs(moves) do
         for key, query in pairs(keymaps) do
           vim.keymap.set({ "n", "x", "o" }, key, function()
-            -- ]c / [c keep their built-in meaning (next/prev change) in diff mode.
-            if vim.wo.diff and key:find("[cC]") then
-              return vim.cmd.normal({ key, bang = true })
-            end
             require("nvim-treesitter-textobjects.move")[method](query, "textobjects")
           end, { desc = method:gsub("_", " ") .. " " .. query, silent = true })
         end
