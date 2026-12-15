@@ -61,3 +61,29 @@ Snacks.toggle({
     end
   end,
 }):map("<leader>gV")
+
+-- The explorer narrowed to the files git reports as changed; see
+-- util/changed_files.lua. Opens the explorer if none is open.
+local changed_files = require("util.changed_files")
+Snacks.toggle({
+  name = "Changed Files Only",
+  get = changed_files.enabled,
+  set = changed_files.set,
+}):map("<leader>gm")
+
+-- The whole branch against the merge-base with main, as if all of it were
+-- unstaged; see util/branch_diff.lua. It turns the changed-files filter on
+-- with it, and leaves it on when switched off. branch_diff notifies with the
+-- branch it compares against, so the toggle's own notice is off.
+local branch_diff = require("util.branch_diff")
+Snacks.toggle({
+  name = "Branch Diff",
+  notify = false,
+  get = branch_diff.enabled,
+  set = function(state)
+    branch_diff.set(state)
+    if state and branch_diff.enabled() and not changed_files.enabled() then
+      changed_files.set(true)
+    end
+  end,
+}):map("<leader>gM")

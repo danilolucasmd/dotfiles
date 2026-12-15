@@ -97,8 +97,13 @@ function M.refresh(root, on_change)
     end
   end
 
+  -- With the branch diff on (util/branch_diff.lua) everything is counted against
+  -- the merge-base with the default branch instead of HEAD, so the commits on
+  -- the branch show up as if they were still uncommitted.
+  local base = require("util.branch_diff").base()
+
   vim.system(
-    vim.list_extend(vim.deepcopy(git), { "diff", "HEAD", "--numstat", "-z", "--no-renames" }),
+    vim.list_extend(vim.deepcopy(git), { "diff", base or "HEAD", "--numstat", "-z", "--no-renames" }),
     { cwd = root, text = true },
     function(diff)
       if diff.code == 0 then
@@ -114,7 +119,33 @@ function M.refresh(root, on_change)
               if n then
                 files[root .. "/" .. path] = { add = n, del = 0 }
               end
+              if base then
+                status[root .. "/" .. path] = "??"
+              end
             end
+          end
+          -- git status only knows the index and HEAD, so against a base the
+          -- statuses come from the diff itself, each letter put in the
+          -- unstaged column: the whole branch reads as one unstaged change.
+          if base then
+            local args = { "diff", base, "--name-status", "-z", "--no-renames" }
+            vim.system(vim.list_extend(vim.deepcopy(git), args), { cwd = root, text = true }, function(nd)
+              if nd.code == 0 then
+                local fields = vim.split(nd.stdout or "", "\0", { plain = true })
+                for i = 1, #fields - 1, 2 do
+                  local letter, path = fields[i]:sub(1, 1), fields[i + 1]
+                  if letter ~= "" and path and path ~= "" then
+                    path = root .. "/" .. path
+                    status[path] = " " .. letter
+                    if letter == "D" and not vim.uv.fs_lstat(path) then
+                      deleted[path] = status[path]
+                    end
+                  end
+                end
+              end
+              finish()
+            end)
+            return
           end
           local args = { "status", "--porcelain=v1", "-z", "-uno", "--no-renames" }
           vim.system(vim.list_extend(vim.deepcopy(git), args), { cwd = root, text = true }, function(st)

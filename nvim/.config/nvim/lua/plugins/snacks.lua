@@ -4,9 +4,9 @@
 -- Snacks caches the explorer's git status for 15 minutes and only refreshes it
 -- early when it sees .git/index change, and only watches while an explorer is
 -- open. A commit made with the explorer closed (a shell, lazygit, Claude) left
--- it marking files that were no longer changed, which the M filter then kept
--- showing, so the status is refetched whenever an explorer opens and whenever
--- nvim regains focus.
+-- it marking files that were no longer changed, which the changed-files filter
+-- then kept showing, so the status is refetched whenever an explorer opens and
+-- whenever nvim regains focus.
 local function refresh_explorer_git(picker)
   local root = Snacks.git.get_root(picker:cwd())
   if root then
@@ -63,7 +63,11 @@ local function patch_tree_expand()
 end
 
 local explorer = {
-  on_show = refresh_explorer_git,
+  -- An explorer opened while <leader>gm is on starts filtered.
+  on_show = function(picker)
+    require("util.changed_files").apply(picker)
+    refresh_explorer_git(picker)
+  end,
 
   finder = function(opts, ctx)
     local changed_only = ctx.picker.opts.changed_only
@@ -71,8 +75,9 @@ local explorer = {
     inject_deleted(changed_only)
     -- Changed files usually sit in collapsed folders, so with the filter on,
     -- every folder on the way to one is opened before the tree is listed. Done
-    -- on each find rather than once on M, so a change that appears later (the
-    -- git refresh after an edit or commit triggers a find) is revealed too.
+    -- on each find rather than once when toggled, so a change that appears
+    -- later (the git refresh after an edit or commit triggers a find) is
+    -- revealed too.
     if changed_only then
       local Tree = require("snacks.explorer.tree")
       Tree:walk(Tree:find(ctx.filter.cwd), function(node)
@@ -81,6 +86,18 @@ local explorer = {
         end
         node.open = true
       end, { all = true })
+      -- Against a base, the tree's own statuses (from git status) miss every
+      -- file the branch already committed, so the folders are opened from
+      -- diffstat's list instead.
+      if require("util.branch_diff").enabled() then
+        for path in pairs(require("util.diffstat").status) do
+          local node = Tree:find(path)
+          while node.parent do
+            node.parent.open = true
+            node = node.parent
+          end
+        end
+      end
     end
     -- The +added -removed counts are fetched in the background; when they
     -- change only the rows and title are redrawn, not the tree.
@@ -95,7 +112,9 @@ local explorer = {
           picker:find()
         end
         local total = require("util.diffstat").total
-        picker.title = (total.add + total.del > 0) and ("Explorer  +%d -%d"):format(total.add, total.del) or "Explorer"
+        local target = require("util.branch_diff").target()
+        local title = target and ("Explorer vs " .. target) or "Explorer"
+        picker.title = (total.add + total.del > 0) and ("%s  +%d -%d"):format(title, total.add, total.del) or title
         picker:update_titles()
         picker.list:update({ force = true })
       end)
@@ -135,7 +154,7 @@ local explorer = {
     return ret
   end,
 
-  -- M narrows the tree to files git reports as changed and the folders leading
+  -- <leader>gm narrows the tree to files git reports as changed and the folders leading
   -- to them. Snacks already tags every tree node with its git status and
   -- propagates it up to parent folders, so dropping unmarked nodes is enough.
   --
@@ -147,8 +166,31 @@ local explorer = {
   -- Statuses come from diffstat where it has one: it runs git with
   -- --no-renames, so a rename shows as its new file added and its old one
   -- deleted, and it covers the deleted files snacks skips.
+  --
+  -- Against a base (util/branch_diff.lua) diffstat is the only source: git
+  -- status knows nothing of the branch's commits, so every status is replaced
+  -- with diffstat's, and a folder counts as changed when a changed path is
+  -- under it.
   transform = function(item, ctx)
     local diffstat = require("util.diffstat")
+    local branch = require("util.branch_diff").enabled()
+    if branch then
+      local changed = diffstat.status[item.file]
+      if item.dir then
+        local prefix = item.file .. "/"
+        for path in pairs(diffstat.status) do
+          if path:find(prefix, 1, true) == 1 then
+            changed = " M"
+            break
+          end
+        end
+      end
+      item.status = changed
+      if ctx.picker.opts.changed_only and item.file ~= ctx.filter.cwd then
+        return changed ~= nil
+      end
+      return
+    end
     if not item.dir and diffstat.status[item.file] then
       item.status = diffstat.status[item.file]
     end
@@ -182,47 +224,11 @@ local explorer = {
     return false
   end,
 
-  toggles = { changed_only = "M" },
-
-  actions = {
-    explorer_changed_only = function(picker)
-      picker.opts.changed_only = not picker.opts.changed_only
-      -- Hidden entries are let through while filtering: every stow package
-      -- keeps its files under a .config folder, and a hidden folder would cut
-      -- the tree off above the changes.
-      if picker.opts.changed_only then
-        picker.opts.hidden_before_changed_only = picker.opts.hidden
-        picker.opts.hidden = true
-        -- M means reviewing, so only the changed lines are shown (<leader>gc),
-        -- with the inline diff (<leader>gv) off to start from the plain file;
-        -- either is a keypress away. Both are global and keep their state
-        -- after M is off.
-        local changes_only = require("util.changes_only")
-        local inline_diff = require("util.inline_diff")
-        if not changes_only.enabled() then
-          changes_only.set(true)
-        end
-        if inline_diff.enabled() then
-          inline_diff.set(false)
-        end
-      else
-        picker.opts.hidden = picker.opts.hidden_before_changed_only
-      end
-      Snacks.notify(picker.opts.changed_only and "Showing changed files only" or "Showing all files", {
-        title = "Explorer",
-      })
-      vim.api.nvim_set_hl(0, "SnacksPickerToggleChangedOnly", { link = "SnacksPickerToggle", default = true })
-      picker:update_titles()
-      require("snacks.explorer.actions").update(picker, { refresh = true })
-    end,
-  },
-
   win = {
     list = {
       keys = {
         -- Esc would otherwise close the explorer; <leader>e toggles it.
         ["<Esc>"] = function() end,
-        ["M"] = { "explorer_changed_only", desc = "Toggle Changed Files Only" },
       },
     },
   },

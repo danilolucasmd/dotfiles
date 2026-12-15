@@ -16,7 +16,7 @@ lua/config/autocmds.lua  q to close throwaway windows
 lua/config/icons.lua     the diagnostic icons, shared by the signs and the statusline
 lua/config/statusline.lua the statusline, drawn without a plugin
 lua/plugins/*.lua        one file per plugin area, with that area's keymaps
-lua/util/*.lua           the inline diff, changes-only and explorer diffstat modes
+lua/util/*.lua           the diff and review modes (inline, changes only, changed files, branch diff) and the explorer diffstat
 nvim-pack-lock.json      plugin revisions, written by vim.pack
 ```
 
@@ -109,6 +109,8 @@ gy                         -> goto type definition
 <leader>gv                 -> toggle inline diff
 <leader>gV                 -> toggle side-by-side diff
 <leader>gc                 -> toggle changes only
+<leader>gm                 -> toggle changed files only (explorer)
+<leader>gM                 -> toggle branch diff against main
 
 # Claude
 <leader>ab                 -> add current buffer to Claude
@@ -131,7 +133,6 @@ gy                         -> goto type definition
 <leader>l                  -> update plugins
 
 # Explorer
-M                          -> toggle changed files only
 <Esc>                      -> does nothing (<leader>e closes it)
 <M-H>                      -> toggle hidden files (moved off <M-h>)
 ```
@@ -152,19 +153,27 @@ The `:` cmdline opens its completion menu as you type (`wildtrigger()` on `Cmdli
 
 monokai-pro with the `pro` filter. `plugins/theme.lua` overrides `NonText` and the `MiniIcons*` groups, so the file icons in the explorer, pickers, bufferline and statusline match the Monokai Pro palette. Diagnostic signs use Nerd Font icons (error, warning, hint, info) instead of nvim's default `E W H I` letters, the same ones the statusline shows. A file with both staged and unstaged changes gets a yellow git mark in the explorer instead of the staged green.
 
-### M in the explorer (changed files only)
+### `<leader>gm` (changed files only)
 
-Snacks' explorer already tags every tree node with its git status and propagates it up to parent folders, so the filter is a matter of dropping unmarked nodes. The `explorer_changed_only` action flips `picker.opts.changed_only` and refreshes the picker. It is bound with `win.list.keys = { M = "explorer_changed_only" }`, and `toggles = { changed_only = "M" }` shows an M flag in the title while it is on.
+Snacks' explorer already tags every tree node with its git status and propagates it up to parent folders, so the filter is a matter of dropping unmarked nodes. `<leader>gm` is a global toggle (`util/changed_files.lua`) that copies its flag onto `picker.opts.changed_only` of every explorer, including one opened while it is on, and opens the explorer if none is.
 
 In the explorer source's `transform`, while the flag is on, any item whose tree node has no git status returns `false`. Untracked folders are reported whole, so files inside one are kept through the folder's `dir_status`, but only while git still reports the folder itself, since Snacks never clears `dir_status` after a commit.
 
-While the filter is on, hidden files are turned on too, because every stow package keeps its files under `.config`; switching it off restores whatever hidden was before. Turning it on also switches `<leader>gc` on and `<leader>gv` off, since M means reviewing and starts from the plain file with only the changed lines; both keep their state after M is off. In the finder, every folder on the way to a changed file is opened on each find, so nothing stays collapsed, including changes that appear while the filter is on.
+While the filter is on, hidden files are turned on too, because every stow package keeps its files under `.config`; switching it off restores whatever hidden was before. Turning it on also switches `<leader>gc` on and `<leader>gv` off, since it means reviewing and starts from the plain file with only the changed lines; both keep their state after it is off. In the finder, every folder on the way to a changed file is opened on each find, so nothing stays collapsed, including changes that appear while the filter is on.
 
 `util/diffstat.lua` adds `+12 -3` counts beside each changed file and the repo-wide total in the title, from `git diff HEAD --numstat` plus a line count of untracked files. It also lists deleted files, which are injected back into the tree since the tree is read from disk and has no node for them.
 
 Snacks caches the explorer's git status for 15 minutes and only watches while an explorer is open, so the status is refetched whenever an explorer opens and whenever nvim regains focus. Without that, a commit made elsewhere left the filter showing files that were no longer changed.
 
 Esc does nothing in the explorer.
+
+### `<leader>gM` (branch diff against main)
+
+Reviews the whole branch the way `<leader>gm` reviews uncommitted work: everything is compared against the merge-base with the default branch, so the branch's commits read as if they were all still unstaged. The default branch comes from `origin/HEAD` (so `origin/omarchy` in this repo), falling back to `origin/main`, `origin/master`, `main` or `master`. The merge-base rather than the branch tip, so whatever landed on main since the branch was cut does not show up reversed.
+
+`util/branch_diff.lua` moves gitsigns onto that commit with `change_base(rev, true)`, for every buffer and the ones opened later. The signs, `<leader>gv`, `<leader>gV`, `<leader>gc` and the statusline counts all follow, and since gitsigns computes no staged hunks against a commit, everything shows as one set of changes.
+
+In the explorer, `util/diffstat.lua` diffs against the merge-base too (`git diff <rev> --numstat` and `--name-status`, plus untracked files), and its statuses replace the tree's own, which come from `git status` and know nothing of the branch's commits. A folder counts as changed when a changed path is under it, and the folders on the way to every changed file are opened. The title shows `Explorer vs <branch>` with the totals. Turning it on also turns `<leader>gm` on; turning it off leaves `<leader>gm` as it is.
 
 ### `<leader>gv` (inline diff)
 
