@@ -136,6 +136,7 @@ gy                         -> goto type definition
 
 # Explorer
 <Esc>                      -> does nothing (<leader>e closes it)
+<BS>                       -> does nothing (no going up a directory)
 <M-H>                      -> toggle hidden files (moved off <M-h>)
 ```
 
