@@ -30,7 +30,7 @@ nvim-pack-lock.json      plugin revisions, written by vim.pack
 - [mini.pairs](https://github.com/nvim-mini/mini.pairs): auto-closing brackets and quotes
 - [mini.surround](https://github.com/nvim-mini/mini.surround): add, delete and replace surroundings
 - [bufferline.nvim](https://github.com/akinsho/bufferline.nvim): buffer tabs
-- [which-key.nvim](https://github.com/folke/which-key.nvim): the key hint popup
+- [which-key.nvim](https://github.com/folke/which-key.nvim): the key hint popup, a one-column list at the bottom left (the helix preset moved to the left edge)
 - [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim): git signs, hunks, and the diff views
 - [conform.nvim](https://github.com/stevearc/conform.nvim): format on save
 - [blink.cmp](https://github.com/saghen/blink.cmp): completion as you type, in Insert mode and on the `:` cmdline (pinned to a release tag for its prebuilt matcher)

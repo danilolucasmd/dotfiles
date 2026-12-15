@@ -25,6 +25,9 @@ map("n", "<leader>bl", "<cmd>BufferLineCloseLeft<cr>", { desc = "Delete Buffers 
 
 -- Names for the prefixes, so the popup shows "git" rather than "+7 keymaps".
 require("which-key").setup({
+  -- helix is a one-column list; col 0 moves it from the bottom right to the left.
+  preset = "helix",
+  win = { col = 0 },
   spec = {
     { "<leader>a", group = "ai (Claude)", mode = { "n", "x" } },
     { "<leader>b", group = "buffer" },
