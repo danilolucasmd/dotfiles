@@ -229,6 +229,8 @@ local explorer = {
       keys = {
         -- Esc would otherwise close the explorer; <leader>e toggles it.
         ["<Esc>"] = function() end,
+        -- Backspace would move the explorer's root up a directory.
+        ["<BS>"] = false,
       },
     },
   },

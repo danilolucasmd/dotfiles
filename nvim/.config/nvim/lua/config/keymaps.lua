@@ -88,8 +88,10 @@ map("x", ">", ">gv", { desc = "Indent Right" })
 -- Ghostty sends Ctrl+Backspace as ESC DEL so it deletes a word in every
 -- terminal app, and nvim reads that as <M-BS>. An unmapped Meta key in Insert
 -- acts as <Esc> followed by the key, so without this it drops to Normal mode.
-map({ "i", "c" }, "<M-BS>", "<C-w>", { desc = "Delete Word Backward" })
-map({ "i", "c" }, "<C-BS>", "<C-w>", { desc = "Delete Word Backward" })
+-- remap so a buffer's own <C-w> wins: Snacks' input box is a prompt buffer,
+-- where the built-in one deletes the wrong word, and it maps a fixed one.
+map({ "i", "c" }, "<M-BS>", "<C-w>", { remap = true, desc = "Delete Word Backward" })
+map({ "i", "c" }, "<C-BS>", "<C-w>", { remap = true, desc = "Delete Word Backward" })
 
 -- Search --------------------------------------------------------------------
 
