@@ -41,12 +41,8 @@ return {
         end
 
         -- stylua: ignore start
-        map("n", "]h", next_hunk, "Next Hunk")
-        map("n", "[h", prev_hunk, "Prev Hunk")
         map("n", "<leader>gn", next_hunk, "Next Hunk")
         map("n", "<leader>gp", prev_hunk, "Prev Hunk")
-        map("n", "]H", function() gs.nav_hunk("last") end, "Last Hunk")
-        map("n", "[H", function() gs.nav_hunk("first") end, "First Hunk")
         map({ "n", "x" }, "<leader>ghs", ":Gitsigns stage_hunk<CR>", "Stage Hunk")
         map({ "n", "x" }, "<leader>ghr", ":Gitsigns reset_hunk<CR>", "Reset Hunk")
         map("n", "<leader>ghS", gs.stage_buffer, "Stage Buffer")

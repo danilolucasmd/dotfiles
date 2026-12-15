@@ -1,7 +1,7 @@
 -- The whole diff inline in the window being edited, hunk-style but without
 -- opening anything: gitsigns' unified diffthis draws the removed lines in place
 -- and tints what was added, against the index like the signs are. It is the
--- real buffer underneath, so editing carries on as normal, with ]h / [h moving
+-- real buffer underneath, so editing carries on as normal, with <leader>gn / gp moving
 -- between hunks. gitsigns ties a view to one window and buffer, so the toggle is
 -- a global mode that reopens the view in whichever file window is entered.
 -- Toggled with <leader>gv, and switched off by turning on the explorer's M

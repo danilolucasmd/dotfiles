@@ -33,46 +33,6 @@ return {
   },
 
   {
-    "nvim-mini/mini.ai",
-    event = "VeryLazy",
-    dependencies = { "nvim-treesitter/nvim-treesitter-textobjects" },
-    opts = function()
-      local ai = require("mini.ai")
-      return {
-        n_lines = 500,
-        custom_textobjects = {
-          o = ai.gen_spec.treesitter({ -- code block
-            a = { "@block.outer", "@conditional.outer", "@loop.outer" },
-            i = { "@block.inner", "@conditional.inner", "@loop.inner" },
-          }),
-          f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
-          c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
-          t = { "<([%p%w]-)%f[^<%w][^<>]->.-</%1>", "^<.->().*()</[^/]->$" }, -- tags
-          d = { "%f[%d]%d+" }, -- digits
-          e = { -- word segment in camelCase / snake_case
-            { "%u[%l%d]+%f[^%l%d]", "%f[%S][%l%d]+%f[^%l%d]", "%f[%P][%l%d]+%f[^%l%d]", "^[%l%d]+%f[^%l%d]" },
-            "^().*()$",
-          },
-          g = function(ai_type) -- whole buffer; `ig` drops leading and trailing blank lines
-            local first, last = 1, vim.fn.line("$")
-            if ai_type == "i" then
-              first = vim.fn.nextnonblank(first)
-              last = vim.fn.prevnonblank(last)
-              if first == 0 then
-                return { from = { line = 1, col = 1 } }
-              end
-            end
-            local to_col = math.max(vim.fn.getline(last):len(), 1)
-            return { from = { line = first, col = 1 }, to = { line = last, col = to_col } }
-          end,
-          u = ai.gen_spec.function_call(), -- usage
-          U = ai.gen_spec.function_call({ name_pattern = "[%w_]" }), -- usage, without dot in name
-        },
-      }
-    end,
-  },
-
-  {
     "folke/flash.nvim",
     event = "VeryLazy",
     opts = {},

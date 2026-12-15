@@ -101,14 +101,9 @@ return {
     keys = {
       { "<S-h>", "<cmd>BufferLineCyclePrev<cr>", desc = "Prev Buffer" },
       { "<S-l>", "<cmd>BufferLineCycleNext<cr>", desc = "Next Buffer" },
-      { "[b", "<cmd>BufferLineCyclePrev<cr>", desc = "Prev Buffer" },
-      { "]b", "<cmd>BufferLineCycleNext<cr>", desc = "Next Buffer" },
-      { "[B", "<cmd>BufferLineMovePrev<cr>", desc = "Move Buffer Left" },
-      { "]B", "<cmd>BufferLineMoveNext<cr>", desc = "Move Buffer Right" },
       { "<leader>bH", "<cmd>BufferLineMovePrev<cr>", desc = "Move Buffer Left" },
       { "<leader>bL", "<cmd>BufferLineMoveNext<cr>", desc = "Move Buffer Right" },
       { "<leader>bp", "<cmd>BufferLineTogglePin<cr>", desc = "Toggle Pin" },
-      { "<leader>bP", "<cmd>BufferLineGroupClose ungrouped<cr>", desc = "Delete Non-Pinned Buffers" },
       { "<leader>br", "<cmd>BufferLineCloseRight<cr>", desc = "Delete Buffers to the Right" },
       { "<leader>bl", "<cmd>BufferLineCloseLeft<cr>", desc = "Delete Buffers to the Left" },
     },
@@ -183,13 +178,11 @@ return {
       spec = {
         {
           mode = { "n", "x" },
-          { "<leader><tab>", group = "tabs" },
           { "<leader>a", group = "ai/claude code" },
           { "<leader>c", group = "code" },
           { "<leader>f", group = "file/find" },
           { "<leader>g", group = "git" },
           { "<leader>gh", group = "hunks" },
-          { "<leader>q", group = "quit" },
           { "<leader>s", group = "search" },
           { "<leader>u", group = "ui" },
           { "<leader>x", group = "diagnostics/quickfix" },
