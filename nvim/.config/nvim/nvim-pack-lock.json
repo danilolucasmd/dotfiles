@@ -12,10 +12,6 @@
       "rev": "d016443b1275c990cb7b278777e1129ee403191f",
       "src": "https://github.com/stevearc/conform.nvim"
     },
-    "flash.nvim": {
-      "rev": "5f0f270fdc7c5b0c21d903ee85b9cb06f2ac636a",
-      "src": "https://github.com/folke/flash.nvim"
-    },
     "gitsigns.nvim": {
       "rev": "2f3c87732513b4a849e87936b9d077288167f94b",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
@@ -27,10 +23,6 @@
     "mini.pairs": {
       "rev": "e332261859814c307e72458222070f84b6d6f4e8",
       "src": "https://github.com/nvim-mini/mini.pairs"
-    },
-    "mini.surround": {
-      "rev": "77f376bdebb3440ad13bc40b48062b29bccb7577",
-      "src": "https://github.com/nvim-mini/mini.surround"
     },
     "monokai-pro.nvim": {
       "rev": "5b06ae0736813b1c65d76a4be9edbe92be0b9c74",
