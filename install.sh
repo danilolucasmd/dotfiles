@@ -777,185 +777,185 @@ if [[ "$(findmnt -no FSTYPE /)" == "btrfs" ]]; then
     echo "      sudo pacman -Rns grub grub-btrfs && DOTFILES_FORCE_LIMINE=1 ./install.sh"
   else
 
-  # Both AUR, and both slow: they compile a native image with gradle against a
-  # GraalVM their PKGBUILD downloads, so expect a long first run. A failure
-  # here costs the boot menu, not the snapshots -- those keep working.
-  #
-  # They cannot be installed with a plain `yay -S`, because Arch's gradle
-  # package is incomplete for this build. Gradle 9 moved its public API into
-  # lib/api/ inside the distribution, and `gradle 9.7.0-1` ships no lib/api
-  # directory at all, so configuring either project dies with:
-  #
-  #   Cannot find module 'gradle-public-api-legacy' in distribution directory
-  #   '/usr/share/java/gradle'.
-  #
-  # The official distribution does ship it. So: vendor the official Gradle,
-  # and rewrite the hardcoded /usr/bin/gradle in each PKGBUILD to point at it.
-  # Nothing pacman owns is touched.
-  gradle_version=9.7.0
-  gradle_sha256=84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae
-  gradle_home="$HOME/.local/share/gradle-${gradle_version}"
+    # Both AUR, and both slow: they compile a native image with gradle against a
+    # GraalVM their PKGBUILD downloads, so expect a long first run. A failure
+    # here costs the boot menu, not the snapshots -- those keep working.
+    #
+    # They cannot be installed with a plain `yay -S`, because Arch's gradle
+    # package is incomplete for this build. Gradle 9 moved its public API into
+    # lib/api/ inside the distribution, and `gradle 9.7.0-1` ships no lib/api
+    # directory at all, so configuring either project dies with:
+    #
+    #   Cannot find module 'gradle-public-api-legacy' in distribution directory
+    #   '/usr/share/java/gradle'.
+    #
+    # The official distribution does ship it. So: vendor the official Gradle,
+    # and rewrite the hardcoded /usr/bin/gradle in each PKGBUILD to point at it.
+    # Nothing pacman owns is touched.
+    gradle_version=9.7.0
+    gradle_sha256=84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae
+    gradle_home="$HOME/.local/share/gradle-${gradle_version}"
 
-  if [[ ! -x "$gradle_home/bin/gradle" ]]; then
-    echo "==> Vendoring Gradle ${gradle_version} (Arch's package cannot build these)"
-    gradle_zip="$(mktemp -d)/gradle.zip"
-    if curl -fsSL -o "$gradle_zip" \
-      "https://services.gradle.org/distributions/gradle-${gradle_version}-bin.zip" &&
-      echo "${gradle_sha256}  ${gradle_zip}" | sha256sum -c --quiet -; then
-      mkdir -p "$HOME/.local/share"
-      unzip -q -o "$gradle_zip" -d "$HOME/.local/share"
-    else
-      echo "!! could not fetch or verify Gradle ${gradle_version}"
+    if [[ ! -x "$gradle_home/bin/gradle" ]]; then
+      echo "==> Vendoring Gradle ${gradle_version} (Arch's package cannot build these)"
+      gradle_zip="$(mktemp -d)/gradle.zip"
+      if curl -fsSL -o "$gradle_zip" \
+        "https://services.gradle.org/distributions/gradle-${gradle_version}-bin.zip" &&
+        echo "${gradle_sha256}  ${gradle_zip}" | sha256sum -c --quiet -; then
+        mkdir -p "$HOME/.local/share"
+        unzip -q -o "$gradle_zip" -d "$HOME/.local/share"
+      else
+        echo "!! could not fetch or verify Gradle ${gradle_version}"
+      fi
+      rm -rf "$(dirname "$gradle_zip")"
     fi
-    rm -rf "$(dirname "$gradle_zip")"
-  fi
 
-  # Build one AUR package from a PKGBUILD patched to use the vendored Gradle.
-  #
-  # Two details that are not obvious and that cost an afternoon each:
-  #  * GRADLE_HOME must be set explicitly. /etc/profile.d/gradle.sh exports it
-  #    as /usr/share/java/gradle, and the official launcher honours it -- so
-  #    without this the vendored Gradle politely uses the broken tree anyway.
-  #  * --no-daemon, because a daemon already started from Arch's distribution
-  #    is reused across builds and fails exactly the same way.
-  build_with_vendored_gradle() {
-    local pkg="$1"
-    local builddir="$HOME/.cache/dotfiles/aur/$pkg"
+    # Build one AUR package from a PKGBUILD patched to use the vendored Gradle.
+    #
+    # Two details that are not obvious and that cost an afternoon each:
+    #  * GRADLE_HOME must be set explicitly. /etc/profile.d/gradle.sh exports it
+    #    as /usr/share/java/gradle, and the official launcher honours it -- so
+    #    without this the vendored Gradle politely uses the broken tree anyway.
+    #  * --no-daemon, because a daemon already started from Arch's distribution
+    #    is reused across builds and fails exactly the same way.
+    build_with_vendored_gradle() {
+      local pkg="$1"
+      local builddir="$HOME/.cache/dotfiles/aur/$pkg"
 
-    pacman -Q "$pkg" >/dev/null 2>&1 && return 0
-    [[ -x "$gradle_home/bin/gradle" ]] || return 1
+      pacman -Q "$pkg" >/dev/null 2>&1 && return 0
+      [[ -x "$gradle_home/bin/gradle" ]] || return 1
 
-    rm -rf "$builddir"
-    mkdir -p "$(dirname "$builddir")"
-    git clone --depth 1 "https://aur.archlinux.org/${pkg}.git" "$builddir" || return 1
+      rm -rf "$builddir"
+      mkdir -p "$(dirname "$builddir")"
+      git clone --depth 1 "https://aur.archlinux.org/${pkg}.git" "$builddir" || return 1
 
-    sed -i "s|/usr/bin/gradle|env GRADLE_HOME=\"${gradle_home}\" \"${gradle_home}/bin/gradle\" --no-daemon|" \
-      "$builddir/PKGBUILD"
-    # If upstream stops calling /usr/bin/gradle the substitution is a no-op and
-    # the build would silently use the broken one. Fail loudly instead.
-    grep -q "${gradle_home}/bin/gradle" "$builddir/PKGBUILD" || {
-      echo "!! ${pkg}: PKGBUILD no longer calls /usr/bin/gradle; patch needs revisiting"
-      return 1
+      sed -i "s|/usr/bin/gradle|env GRADLE_HOME=\"${gradle_home}\" \"${gradle_home}/bin/gradle\" --no-daemon|" \
+        "$builddir/PKGBUILD"
+      # If upstream stops calling /usr/bin/gradle the substitution is a no-op and
+      # the build would silently use the broken one. Fail loudly instead.
+      grep -q "${gradle_home}/bin/gradle" "$builddir/PKGBUILD" || {
+        echo "!! ${pkg}: PKGBUILD no longer calls /usr/bin/gradle; patch needs revisiting"
+        return 1
+      }
+
+      # Build and install as two steps rather than one `makepkg -si`.
+      #
+      # makepkg's `--noconfirm` is narrower than it looks: the man page says it
+      # covers confirmation "when resolving dependencies", and the install that
+      # `-i` performs afterwards is a separate `pacman -U` that makepkg drives
+      # itself. That is where the [Y/n] and the password prompt in the middle of
+      # the Limine builds come from -- inside a step that from here looks like
+      # one command with --noconfirm already on it.
+      #
+      # Doing the install ourselves means the flags are ours: --noconfirm, and a
+      # sudo that the NOPASSWD rule from the top of the script covers. --needed so
+      # a re-run that rebuilt an identical version does not reinstall it.
+      #
+      # `makepkg --packagelist` prints the exact paths that this PKGBUILD will
+      # produce -- more than one for a split package -- which is what makes this
+      # exact rather than a *.pkg.tar.zst glob that would also match whatever an
+      # earlier build left in the directory.
+      (cd "$builddir" && makepkg -s --noconfirm --needed) || return 1
+
+      local built=()
+      mapfile -t built < <(cd "$builddir" && makepkg --packagelist)
+      [[ ${#built[@]} -gt 0 ]] || return 1
+
+      sudo pacman -U --noconfirm --needed "${built[@]}"
     }
 
-    # Build and install as two steps rather than one `makepkg -si`.
-    #
-    # makepkg's `--noconfirm` is narrower than it looks: the man page says it
-    # covers confirmation "when resolving dependencies", and the install that
-    # `-i` performs afterwards is a separate `pacman -U` that makepkg drives
-    # itself. That is where the [Y/n] and the password prompt in the middle of
-    # the Limine builds come from -- inside a step that from here looks like
-    # one command with --noconfirm already on it.
-    #
-    # Doing the install ourselves means the flags are ours: --noconfirm, and a
-    # sudo that the NOPASSWD rule from the top of the script covers. --needed so
-    # a re-run that rebuilt an identical version does not reinstall it.
-    #
-    # `makepkg --packagelist` prints the exact paths that this PKGBUILD will
-    # produce -- more than one for a split package -- which is what makes this
-    # exact rather than a *.pkg.tar.zst glob that would also match whatever an
-    # earlier build left in the directory.
-    (cd "$builddir" && makepkg -s --noconfirm --needed) || return 1
-
-    local built=()
-    mapfile -t built < <(cd "$builddir" && makepkg --packagelist)
-    [[ ${#built[@]} -gt 0 ]] || return 1
-
-    sudo pacman -U --noconfirm --needed "${built[@]}"
-  }
-
-  for pkg in limine-mkinitcpio-hook limine-snapper-sync; do
-    try "AUR: $pkg" build_with_vendored_gradle "$pkg"
-  done
-
-  if pacman -Q limine-snapper-sync >/dev/null 2>&1; then
-    # Both limine tools and the `snapshot` command must agree on where the ESP
-    # is, so the detected value is written into both configs rather than
-    # auto-detected separately by each of them.
-    sed -e "s|@@ESP_PATH@@|${esp_path}|" \
-      "$DOTFILES/snapshots/limine-snapper-sync.conf" |
-      sudo install -m 644 -o root -g root /dev/stdin /etc/limine-snapper-sync.conf
-
-    # A read-only snapshot cannot be booted by a system that expects to write
-    # to /, so btrfs-overlayfs gives it a writable overlay. Derived from the
-    # live HOOKS rather than shipped as a fixed line, so it composes with
-    # whatever else a given machine needs, and re-running is idempotent.
-    #
-    # kms is dropped on NVIDIA machines only. The hook pulls the in-tree
-    # nouveau driver's firmware into the early CPIO -- GSP blobs for every
-    # chip, ~107 MiB of it -- which is dead weight when the proprietary driver
-    # is in use, and it is charged against the ESP once per kernel generation
-    # that limine-snapper-sync has to keep. On amdgpu/intel, early KMS is
-    # wanted and the firmware is a fraction of the size, so it stays.
-    hooks="$(sed -nE 's/^HOOKS=\((.*)\)$/\1/p' /etc/mkinitcpio.conf | tail -1)"
-    # One package at a time: `pacman -Q a b c` exits non-zero when *any* of them
-    # is missing, so querying the whole list at once would never match.
-    drop_kms=no
-    for driver in nvidia-open-dkms nvidia-open nvidia-dkms nvidia; do
-      pacman -Qq "$driver" >/dev/null 2>&1 && drop_kms=yes && break
+    for pkg in limine-mkinitcpio-hook limine-snapper-sync; do
+      try "AUR: $pkg" build_with_vendored_gradle "$pkg"
     done
-    new_hooks=""
-    for hook in $hooks; do
-      [[ "$hook" == "kms" && "$drop_kms" == "yes" ]] && continue
-      [[ "$hook" == "btrfs-overlayfs" ]] && continue
-      new_hooks+="$hook "
-      [[ "$hook" == "filesystems" ]] && new_hooks+="btrfs-overlayfs "
-    done
-    sudo mkdir -p /etc/mkinitcpio.conf.d
-    sudo tee /etc/mkinitcpio.conf.d/btrfs-snapshots.conf >/dev/null <<HOOKSCONF
+
+    if pacman -Q limine-snapper-sync >/dev/null 2>&1; then
+      # Both limine tools and the `snapshot` command must agree on where the ESP
+      # is, so the detected value is written into both configs rather than
+      # auto-detected separately by each of them.
+      sed -e "s|@@ESP_PATH@@|${esp_path}|" \
+        "$DOTFILES/snapshots/limine-snapper-sync.conf" |
+        sudo install -m 644 -o root -g root /dev/stdin /etc/limine-snapper-sync.conf
+
+      # A read-only snapshot cannot be booted by a system that expects to write
+      # to /, so btrfs-overlayfs gives it a writable overlay. Derived from the
+      # live HOOKS rather than shipped as a fixed line, so it composes with
+      # whatever else a given machine needs, and re-running is idempotent.
+      #
+      # kms is dropped on NVIDIA machines only. The hook pulls the in-tree
+      # nouveau driver's firmware into the early CPIO -- GSP blobs for every
+      # chip, ~107 MiB of it -- which is dead weight when the proprietary driver
+      # is in use, and it is charged against the ESP once per kernel generation
+      # that limine-snapper-sync has to keep. On amdgpu/intel, early KMS is
+      # wanted and the firmware is a fraction of the size, so it stays.
+      hooks="$(sed -nE 's/^HOOKS=\((.*)\)$/\1/p' /etc/mkinitcpio.conf | tail -1)"
+      # One package at a time: `pacman -Q a b c` exits non-zero when *any* of them
+      # is missing, so querying the whole list at once would never match.
+      drop_kms=no
+      for driver in nvidia-open-dkms nvidia-open nvidia-dkms nvidia; do
+        pacman -Qq "$driver" >/dev/null 2>&1 && drop_kms=yes && break
+      done
+      new_hooks=""
+      for hook in $hooks; do
+        [[ "$hook" == "kms" && "$drop_kms" == "yes" ]] && continue
+        [[ "$hook" == "btrfs-overlayfs" ]] && continue
+        new_hooks+="$hook "
+        [[ "$hook" == "filesystems" ]] && new_hooks+="btrfs-overlayfs "
+      done
+      sudo mkdir -p /etc/mkinitcpio.conf.d
+      sudo tee /etc/mkinitcpio.conf.d/btrfs-snapshots.conf >/dev/null <<HOOKSCONF
 # Managed by dotfiles/install.sh -- see snapshots/README.md
 # Derived from HOOKS in /etc/mkinitcpio.conf; re-run install.sh to regenerate.
 HOOKS=(${new_hooks% })
 HOOKSCONF
 
-    # Writing the drop-in changes nothing until the images are rebuilt: the
-    # running initramfs keeps whatever HOOKS it was born with, so without this
-    # a read-only snapshot has no btrfs-overlayfs to give it a writable layer
-    # and the ESP keeps paying for firmware nobody loads. Regenerating also
-    # fires limine-mkinitcpio-hook, which is what puts the kernel entries in
-    # limine.conf in the first place.
-    #
-    # /usr/bin/mkinitcpio by absolute path, and that is the whole point of the
-    # line. limine-mkinitcpio-hook ships /usr/local/bin/mkinitcpio, a wrapper
-    # that runs the real one and then, for any -P or -p invocation, asks:
-    #
-    #   ==> Would you like to run 'limine-mkinitcpio' now? [Y/n]:
-    #
-    # It is a bare `read` with no check for whether anything is listening, and
-    # /usr/local/bin comes first in sudo's secure_path, so a plain `sudo
-    # mkinitcpio -P` sits there waiting for a keystroke in the middle of an
-    # install that is supposed to run unattended. Calling the real binary skips
-    # the wrapper and its question.
-    #
-    # Nothing is lost by skipping it. The answer would have been no in any case:
-    # the wrapper's limine-mkinitcpio would run *here*, before
-    # /etc/limine-entry-tool.conf is written a few lines down, so it would build
-    # its entries from a kernel command line this script has not composed yet.
-    # `limine-update` below does the same work in the right order.
-    try "regenerate initramfs" sudo /usr/bin/mkinitcpio -P
+      # Writing the drop-in changes nothing until the images are rebuilt: the
+      # running initramfs keeps whatever HOOKS it was born with, so without this
+      # a read-only snapshot has no btrfs-overlayfs to give it a writable layer
+      # and the ESP keeps paying for firmware nobody loads. Regenerating also
+      # fires limine-mkinitcpio-hook, which is what puts the kernel entries in
+      # limine.conf in the first place.
+      #
+      # /usr/bin/mkinitcpio by absolute path, and that is the whole point of the
+      # line. limine-mkinitcpio-hook ships /usr/local/bin/mkinitcpio, a wrapper
+      # that runs the real one and then, for any -P or -p invocation, asks:
+      #
+      #   ==> Would you like to run 'limine-mkinitcpio' now? [Y/n]:
+      #
+      # It is a bare `read` with no check for whether anything is listening, and
+      # /usr/local/bin comes first in sudo's secure_path, so a plain `sudo
+      # mkinitcpio -P` sits there waiting for a keystroke in the middle of an
+      # install that is supposed to run unattended. Calling the real binary skips
+      # the wrapper and its question.
+      #
+      # Nothing is lost by skipping it. The answer would have been no in any case:
+      # the wrapper's limine-mkinitcpio would run *here*, before
+      # /etc/limine-entry-tool.conf is written a few lines down, so it would build
+      # its entries from a kernel command line this script has not composed yet.
+      # `limine-update` below does the same work in the right order.
+      try "regenerate initramfs" sudo /usr/bin/mkinitcpio -P
 
-    # The kernel command line, built from the running system. A committed
-    # PARTUUID would boot the wrong disk on the next machine.
-    root_uuid="$(findmnt -no UUID /)"
-    root_subvol="$(findmnt -no OPTIONS / | tr ',' '\n' | sed -n 's/^subvol=\/\?//p' | head -1)"
-    # Everything the running kernel was given except what the bootloader
-    # supplies itself -- so zswap.enabled=0 and friends survive the migration.
-    extra_cmdline="$(tr ' ' '\n' </proc/cmdline |
-      grep -vE '^(BOOT_IMAGE|initrd|root|rootflags|rootfstype|ro|rw)(=|$)' |
-      tr '\n' ' ' | sed 's/ *$//')"
-    cmdline="rw root=UUID=${root_uuid} rootfstype=btrfs rootflags=subvol=${root_subvol}${extra_cmdline:+ $extra_cmdline}"
+      # The kernel command line, built from the running system. A committed
+      # PARTUUID would boot the wrong disk on the next machine.
+      root_uuid="$(findmnt -no UUID /)"
+      root_subvol="$(findmnt -no OPTIONS / | tr ',' '\n' | sed -n 's/^subvol=\/\?//p' | head -1)"
+      # Everything the running kernel was given except what the bootloader
+      # supplies itself -- so zswap.enabled=0 and friends survive the migration.
+      extra_cmdline="$(tr ' ' '\n' </proc/cmdline |
+        grep -vE '^(BOOT_IMAGE|initrd|root|rootflags|rootfstype|ro|rw)(=|$)' |
+        tr '\n' ' ' | sed 's/ *$//')"
+      cmdline="rw root=UUID=${root_uuid} rootfstype=btrfs rootflags=subvol=${root_subvol}${extra_cmdline:+ $extra_cmdline}"
 
-    sed -e "s|@@CMDLINE@@|${cmdline}|" -e "s|@@ESP_PATH@@|${esp_path}|" \
-      "$DOTFILES/snapshots/limine-entry-tool.conf" |
-      sudo install -m 644 -o root -g root /dev/stdin /etc/limine-entry-tool.conf
+      sed -e "s|@@CMDLINE@@|${cmdline}|" -e "s|@@ESP_PATH@@|${esp_path}|" \
+        "$DOTFILES/snapshots/limine-entry-tool.conf" |
+        sudo install -m 644 -o root -g root /dev/stdin /etc/limine-entry-tool.conf
 
-    # Writes the boot entries and installs the EFI binary. Non-fatal: a machine
-    # whose ESP is somewhere unexpected should report that and carry on rather
-    # than take the whole install down.
-    try "limine boot entries" sudo limine-update
+      # Writes the boot entries and installs the EFI binary. Non-fatal: a machine
+      # whose ESP is somewhere unexpected should report that and carry on rather
+      # than take the whole install down.
+      try "limine boot entries" sudo limine-update
 
-    sudo systemctl enable limine-snapper-sync.service
-  fi
+      sudo systemctl enable limine-snapper-sync.service
+    fi
 
   fi
 
@@ -1128,7 +1128,7 @@ aur_packages=(
   docker-desktop
   kanata-bin
   tensaku # the screenshot annotation editor clicking a screenshot notification opens
-  vtsls # nvim's TypeScript language server; the rest are pacman packages above
+  vtsls   # nvim's TypeScript language server; the rest are pacman packages above
 )
 
 if command -v yay >/dev/null 2>&1; then
@@ -1414,7 +1414,7 @@ stow --no-folding --ignore='^dconf\.ini$' gtk
 # that differ from the GSettings schema defaults are in there; see
 # gtk/README.md for how to add one. Needs a dconf the user can write, so
 # it is deliberately not sudo.
-try "GTK dialog preferences" dconf load / < "$DOTFILES/gtk/dconf.ini"
+try "GTK dialog preferences" dconf load / <"$DOTFILES/gtk/dconf.ini"
 
 # yazi plugins are not in the repo: package.toml pins each one by commit and
 # hash, and `ya pkg install` fetches exactly that into the stowed plugins/
