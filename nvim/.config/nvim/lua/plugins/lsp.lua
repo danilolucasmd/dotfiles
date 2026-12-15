@@ -4,6 +4,18 @@
 -- are system packages from install.sh.
 vim.lsp.enable({ "biome", "lua_ls", "tailwindcss", "vtsls" })
 
+local icons = require("config.icons").diagnostics
+vim.diagnostic.config({
+  signs = {
+    text = {
+      [vim.diagnostic.severity.ERROR] = icons.Error,
+      [vim.diagnostic.severity.WARN] = icons.Warn,
+      [vim.diagnostic.severity.HINT] = icons.Hint,
+      [vim.diagnostic.severity.INFO] = icons.Info,
+    },
+  },
+})
+
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("user_lsp_keys", { clear = true }),
   callback = function(ev)

@@ -6,7 +6,7 @@
 -- the mode's colour, as lualine did.
 local M = {}
 
-local diag_icons = { Error = " ", Warn = " ", Hint = " ", Info = " " }
+local diag_icons = require("config.icons").diagnostics
 
 local SEP = { left = "", right = "" }
 

@@ -13,6 +13,7 @@ lua/config/options.lua   leader keys and editor options
 lua/config/pack.lua      the plugin list (vim.pack)
 lua/config/keymaps.lua   the general keymaps and the UI toggles
 lua/config/autocmds.lua  q to close throwaway windows
+lua/config/icons.lua     the diagnostic icons, shared by the signs and the statusline
 lua/config/statusline.lua the statusline, drawn without a plugin
 lua/plugins/*.lua        one file per plugin area, with that area's keymaps
 lua/util/*.lua           the inline diff, changes-only and explorer diffstat modes
@@ -149,7 +150,7 @@ The `:` cmdline opens its completion menu as you type (`wildtrigger()` on `Cmdli
 
 ### Colours
 
-monokai-pro with the `pro` filter. `plugins/theme.lua` overrides `NonText` and the `MiniIcons*` groups, so the file icons in the explorer, pickers, bufferline and statusline match the Monokai Pro palette. A file with both staged and unstaged changes gets a yellow git mark in the explorer instead of the staged green.
+monokai-pro with the `pro` filter. `plugins/theme.lua` overrides `NonText` and the `MiniIcons*` groups, so the file icons in the explorer, pickers, bufferline and statusline match the Monokai Pro palette. Diagnostic signs use Nerd Font icons (error, warning, hint, info) instead of nvim's default `E W H I` letters, the same ones the statusline shows. A file with both staged and unstaged changes gets a yellow git mark in the explorer instead of the staged green.
 
 ### M in the explorer (changed files only)
 
