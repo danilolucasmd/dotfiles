@@ -13,7 +13,6 @@ for _, name in ipairs({
   "lsp",
   "formatting",
   "treesitter",
-  "trouble",
   "claudecode",
 }) do
   require("plugins." .. name)

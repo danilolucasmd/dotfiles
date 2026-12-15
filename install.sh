@@ -1128,6 +1128,7 @@ aur_packages=(
   docker-desktop
   kanata-bin
   tensaku # the screenshot annotation editor clicking a screenshot notification opens
+  vtsls # nvim's TypeScript language server; the rest are pacman packages above
 )
 
 if command -v yay >/dev/null 2>&1; then
@@ -1213,6 +1214,13 @@ if command -v npm >/dev/null 2>&1 && npm ls -g tree-sitter-cli >/dev/null 2>&1; 
   try "remove npm tree-sitter-cli" sudo npm uninstall -g tree-sitter-cli
 fi
 pac tree-sitter-cli
+
+# The language servers and formatters nvim uses (nvim/.config/nvim/lua/plugins/
+# lsp.lua and formatting.lua). They used to come from mason.nvim, which
+# downloaded its own copies into nvim's data dir on first start; as packages
+# they are on PATH for every tool, and pacman keeps them current. vtsls, the
+# TypeScript server, is the one not in [extra] and sits in the AUR list.
+pac lua-language-server stylua shfmt biome tailwindcss-language-server
 
 ############################################################
 # RUST TOOLCHAIN                                           #

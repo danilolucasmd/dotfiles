@@ -1,29 +1,8 @@
 -- Servers are configured with nvim's own vim.lsp.config / vim.lsp.enable.
 -- nvim-lspconfig is only here for the default configs it ships in lsp/*.lua,
--- which vim.lsp.config merges the overrides below into. Mason installs the
--- binaries and puts them on PATH.
-local mason_packages = {
-  "biome",
-  "lua-language-server",
-  "shfmt",
-  "stylua",
-  "tailwindcss-language-server",
-  "vtsls",
-}
-
+-- which vim.lsp.config merges the overrides below into. The server binaries
+-- (and the formatters conform runs) are system packages from install.sh.
 local servers = { "biome", "lua_ls", "tailwindcss", "vtsls" }
-
-require("mason").setup()
-local registry = require("mason-registry")
-registry.refresh(function()
-  for _, name in ipairs(mason_packages) do
-    local ok, pkg = pcall(registry.get_package, name)
-    if ok and not pkg:is_installed() then
-      pkg:install()
-    end
-  end
-end)
-vim.keymap.set("n", "<leader>cm", "<cmd>Mason<cr>", { desc = "Mason" })
 
 local icons = require("config.icons").diagnostics
 vim.diagnostic.config({
