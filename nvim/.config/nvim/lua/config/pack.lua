@@ -32,6 +32,7 @@ vim.pack.add({
   gh("nvim-mini/mini.icons"),
   gh("nvim-mini/mini.pairs"),
   gh("akinsho/bufferline.nvim"),
+  gh("folke/which-key.nvim"),
   gh("lewis6991/gitsigns.nvim"),
   gh("neovim/nvim-lspconfig"),
   gh("stevearc/conform.nvim"),
