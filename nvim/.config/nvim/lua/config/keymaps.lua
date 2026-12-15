@@ -61,8 +61,26 @@ map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, 
 
 -- Editing -------------------------------------------------------------------
 
+-- The <leader>cd float, which Esc closes; it only closes by itself when the
+-- cursor moves.
+local diagnostic_float = nil ---@type integer?
+
 map({ "i", "n", "s" }, "<Esc>", function()
   vim.cmd("nohlsearch")
+  -- Scheduled: an expr mapping runs under textlock, where closing a window fails.
+  local float = diagnostic_float
+  diagnostic_float = nil
+  if float then
+    vim.schedule(function()
+      if vim.api.nvim_win_is_valid(float) then
+        vim.api.nvim_win_close(float, true)
+      end
+    end)
+  end
+  -- An accepted LSP snippet otherwise keeps Tab jumping between its placeholders.
+  if vim.snippet.active() then
+    vim.snippet.stop()
+  end
   return "<Esc>"
 end, { expr = true, desc = "Escape and Clear hlsearch" })
 
@@ -132,7 +150,9 @@ map("n", "<leader>xq", function()
   end
 end, { desc = "Quickfix List" })
 
-map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
+map("n", "<leader>cd", function()
+  diagnostic_float = select(2, vim.diagnostic.open_float())
+end, { desc = "Line Diagnostics" })
 
 -- UI toggles ----------------------------------------------------------------
 
