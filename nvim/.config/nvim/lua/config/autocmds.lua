@@ -37,7 +37,9 @@ vim.api.nvim_create_autocmd("InsertEnter", {
 vim.api.nvim_create_autocmd("InsertCharPre", {
   group = ac,
   callback = function()
-    if not vim.o.autocomplete then
+    -- File buffers only: a picker's input or a prompt would otherwise get
+    -- buffer words offered under it.
+    if not vim.o.autocomplete and vim.bo.buftype == "" then
       vim.o.autocomplete = true
     end
   end,
