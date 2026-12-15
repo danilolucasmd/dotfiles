@@ -41,6 +41,8 @@ Language servers use nvim's built-in `vim.lsp.config` / `vim.lsp.enable` with th
 
 `<leader>` is Space.
 
+which-key names each prefix in its popup (set in `lua/plugins/ui.lua`): `<leader>a` ai (Claude), `<leader>b` buffer, `<leader>c` code, `<leader>f` file/find, `<leader>g` git, `<leader>s` search, `<leader>u` ui, `<leader>x` lists, and `gs` surround. A new prefix gets a name there too.
+
 ```
 # Movement
 <Up> <Down> <Left> <Right> -> disabled (outside insert)

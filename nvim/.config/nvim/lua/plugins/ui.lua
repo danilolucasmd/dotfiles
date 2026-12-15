@@ -14,4 +14,17 @@ require("bufferline").setup({
   },
 })
 
-require("which-key").setup()
+-- Names for the prefixes, so the popup shows "git" rather than "+7 keymaps".
+require("which-key").setup({
+  spec = {
+    { "<leader>a", group = "ai (Claude)", mode = { "n", "x" } },
+    { "<leader>b", group = "buffer" },
+    { "<leader>c", group = "code" },
+    { "<leader>f", group = "file/find" },
+    { "<leader>g", group = "git", mode = { "n", "x" } },
+    { "<leader>s", group = "search", mode = { "n", "x" } },
+    { "<leader>u", group = "ui" },
+    { "<leader>x", group = "lists" },
+    { "gs", group = "surround" },
+  },
+})
