@@ -1510,6 +1510,8 @@ was never doing anything. Where GRUB is real, it stays and keeps working.
 
 The compose table is `xcompose/.XCompose`. It includes the locale's stock table and redefines the eight acute-c sequences to ç and Ç. libxkbcommon reads it in place of the system file, and so does fcitx5, which every app types through. Because it is a file in `$HOME`, no package upgrade can undo it. An earlier version of this fix used sed on `/usr/share/X11/locale/en_US.UTF-8/Compose`, and every libx11 upgrade wiped that out. fcitx5 loads the table once at startup, so after an edit run `pkill -x fcitx5; fcitx5 -d` and relaunch any app that was already open.
 
+fcitx5's own config is the `fcitx5` package, stowed `--no-folding` because fcitx5 keeps its profile and a layout cache beside it. It carries one file, `conf/keyboard.conf`, which unbinds hint mode: a word suggestion popup that Ctrl+Alt+H otherwise switches on in whatever app has focus. fcitx5-configtool would overwrite the symlink with a plain file on save, so edit that file in the repo instead.
+
 `install.sh` takes care of GTK apps that do their own compose handling. It adds `en` to the locales of the cedilla input module in gtk3's `immodules.cache`. gtk3 regenerates that file when it upgrades, so if the cedilla breaks in a GTK app, run `sudo sed -i 's/"az:ca:co:fr:gv:oc:pt:sq:tr:wa"/"az:ca:co:fr:gv:oc:pt:sq:tr:wa:en"/' /usr/lib/gtk-3.0/3.0.0/immodules.cache` and restart the app.
 
 ---

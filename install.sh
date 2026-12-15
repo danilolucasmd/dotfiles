@@ -1426,6 +1426,14 @@ stow --no-folding panels
 resolve_stow_conflicts --no-folding kanata
 stow --no-folding kanata
 
+# fcitx5 carries the keyboard engine's config, which unbinds hint mode (the
+# word suggestion popup). --no-folding so that ~/.config/fcitx5 stays a real
+# directory: fcitx5 writes its profile and a cache of every xkb layout in there.
+# fcitx5-configtool would replace the symlink with a file of its own on save, so
+# change this file here rather than through that tool.
+resolve_stow_conflicts --no-folding fcitx5
+stow --no-folding fcitx5
+
 # kanata reads the built-in keyboard from /dev/input/event* (group `input`) and
 # writes the remapped stream to /dev/uinput. logind already grants the active
 # seat's user an ACL on /dev/uinput, so `input` is the only group needed. Takes
