@@ -92,6 +92,13 @@ end
 -- [3/10] while a search is highlighted, gone once :noh (or Esc) clears it.
 -- The count is capped at 'maxsearchcount' and given a short timeout, so a huge
 -- file shows [?/??] rather than stalling every redraw.
+-- "recording @q" while a macro is being recorded. nvim's own message for it
+-- needs a cmdline row, and cmdheight is 0.
+local function recording()
+  local reg = vim.fn.reg_recording()
+  return reg ~= "" and ("%%#DiagnosticError#● REC @%s%%#StlC# "):format(reg) or ""
+end
+
 local function search()
   if vim.v.hlsearch == 0 then
     return ""
@@ -140,7 +147,7 @@ function M.render()
     left = left .. "%#StlAC" .. id .. "#" .. SEP.left
   end
 
-  local right = "%#StlC#" .. search() .. diff() .. BC .. SEP.right .. B .. " %3l:%-2v "
+  local right = "%#StlC#" .. recording() .. search() .. diff() .. BC .. SEP.right .. B .. " %3l:%-2v "
 
   return left .. "%#StlC# " .. diagnostics() .. filename() .. "%=" .. right
 end
@@ -167,6 +174,13 @@ function M.setup()
   })
   -- Mode changes and diagnostics don't always trigger a statusline redraw on
   -- their own, so redraw on those explicitly.
+  -- Scheduled: during RecordingLeave reg_recording() still names the register.
+  vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
+    group = group,
+    callback = function()
+      vim.schedule(vim.cmd.redrawstatus)
+    end,
+  })
   vim.api.nvim_create_autocmd({ "ModeChanged", "DiagnosticChanged" }, {
     group = group,
     callback = function()

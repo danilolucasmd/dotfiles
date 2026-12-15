@@ -145,7 +145,7 @@ The Claude keys also move focus to the herdr pane on the right, where Claude Cod
 
 ### Statusline
 
-`lua/config/statusline.lua` draws the lualine layout on nvim's own `'statusline'`, with no plugin: mode, branch, diagnostics, file icon and path on the left; the search count (`[3/10]` while a search is highlighted), the gitsigns `+ ~ -` counts and the cursor position on the right. Its colours are read from monokai-pro's lualine theme, so they follow the theme, and the mode block and branch take the mode's colour. It sits on the bottom row: `cmdheight` is 0, ui2 shows messages in a floating window, and the statusline hides while the cmdline is open so the cmdline takes its row instead of pushing it up.
+`lua/config/statusline.lua` draws the lualine layout on nvim's own `'statusline'`, with no plugin: mode, branch, diagnostics, file icon and path on the left; `● REC @q` while a macro is being recorded, the search count (`[3/10]` while a search is highlighted), the gitsigns `+ ~ -` counts and the cursor position on the right. Its colours are read from monokai-pro's lualine theme, so they follow the theme, and the mode block and branch take the mode's colour. It sits on the bottom row: `cmdheight` is 0, ui2 shows messages in a floating window, and the statusline hides while the cmdline is open so the cmdline takes its row instead of pushing it up.
 
 ### Yank highlight
 
