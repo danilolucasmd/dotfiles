@@ -175,13 +175,15 @@ local function diff()
   if not g then
     return ""
   end
+  -- gitsigns counts a modified line once as "changed"; git, and so the
+  -- explorer, counts it as one added and one removed.
+  local changed = g.changed or 0
   local out = {}
   for _, d in ipairs({
-    { "added", "GitSignsAdd", "+" },
-    { "changed", "GitSignsChange", "~" },
-    { "removed", "GitSignsDelete", "-" },
+    { (g.added or 0) + changed, "GitSignsAdd", "+" },
+    { (g.removed or 0) + changed, "GitSignsDelete", "-" },
   }) do
-    local n = g[d[1]]
+    local n = d[1]
     if n and n > 0 then
       out[#out + 1] = ("%%$%s$%s%d"):format(d[2], d[3], n)
     end
