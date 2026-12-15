@@ -37,7 +37,7 @@ nvim-pack-lock.json      plugin revisions, written by vim.pack
 - [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter): parsers, highlighting and indent (main branch)
 - [claudecode.nvim](https://github.com/coder/claudecode.nvim): sends files, selections and hunks to Claude Code
 
-Language servers use nvim's built-in `vim.lsp.config` / `vim.lsp.enable` with the configs in `lsp/`, so nvim-lspconfig is not needed. The servers (lua-language-server, vtsls, biome, tailwindcss-language-server) and formatters (stylua, shfmt, biome) are system packages from `install.sh`. Biome and Tailwind only attach in projects that configure them. Inlay hints turn on when a server that sends them attaches (`<leader>uh` turns them off), and diagnostics show their message after the code with a `●` prefix, worst first, as well as the sign.
+Language servers use nvim's built-in `vim.lsp.config` / `vim.lsp.enable` with the configs in `lsp/`, so nvim-lspconfig is not needed. The servers (lua-language-server, vtsls, biome, tailwindcss-language-server) and formatters (stylua, shfmt, biome) are system packages from `install.sh`. Biome and Tailwind only attach in projects that configure them. Inlay hints turn on when a server that sends them attaches; vtsls and lua_ls are configured to send them (TypeScript: parameter names on literals, parameter and return types, enum values, property types; not variable types) (`<leader>uh` turns them off), and diagnostics show their message after the code with a `●` prefix, worst first, as well as the sign.
 
 ## Keybindings
 
