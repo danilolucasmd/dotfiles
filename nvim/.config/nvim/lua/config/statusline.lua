@@ -70,23 +70,38 @@ local function diagnostics()
   return #out > 0 and table.concat(out, " ") .. "%#StlC# " or ""
 end
 
-local function filename()
+local function width(s)
+  return vim.api.nvim_eval_statusline(s, { use_tabline = false }).width
+end
+
+-- The path is cut from its start to fit `room` cells, with "..." in place of
+-- the cut, instead of nvim's own "<" truncation marker.
+local function filename(room)
   local name = vim.api.nvim_buf_get_name(0)
   if name == "" then
     return "[No Name]"
   end
-  local out = esc(vim.fn.fnamemodify(name, ":~:."))
+  local path = vim.fn.fnamemodify(name, ":~:.")
+  local prefix, suffix = "", ""
   local ok, MiniIcons = pcall(require, "mini.icons")
   if ok then
     local icon, hl = MiniIcons.get("filetype", vim.bo.filetype)
-    out = ("%%$%s$%s%%#StlC# %s"):format(hl, icon, out)
+    prefix = ("%%$%s$%s%%#StlC# "):format(hl, icon)
   end
   if vim.bo.modified then
-    out = out .. " [+]"
+    suffix = " [+]"
   elseif vim.bo.readonly or not vim.bo.modifiable then
-    out = out .. " [-]"
+    suffix = " [-]"
   end
-  return out
+  local max = room - width(prefix .. suffix)
+  if vim.fn.strdisplaywidth(path) > max then
+    local keep = math.max(max - 3, 0)
+    while #path > 0 and vim.fn.strdisplaywidth(path) > keep do
+      path = vim.fn.strcharpart(path, 1)
+    end
+    path = "..." .. path
+  end
+  return prefix .. esc(path) .. suffix
 end
 
 -- [3/10] while a search is highlighted, gone once :noh (or Esc) clears it.
@@ -97,6 +112,46 @@ end
 local function recording()
   local reg = vim.fn.reg_recording()
   return reg ~= "" and ("%%#DiagnosticError#● REC @%s%%#StlC# "):format(reg) or ""
+end
+
+-- Clients with $/progress work in flight, keyed by client id.
+local busy = {}
+local spinner = { "⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷" }
+local spin = 0
+
+local timer = assert(vim.uv.new_timer())
+
+local function progress()
+  return next(busy) and ("%%#Comment#%s%%#StlC# "):format(spinner[spin % #spinner + 1]) or ""
+end
+
+-- Servers send progress too rarely to animate the spinner, so a timer turns it
+-- while any client is busy.
+local function update_spinner()
+  if next(busy) then
+    if not timer:is_active() then
+      timer:start(
+        0,
+        100,
+        vim.schedule_wrap(function()
+          spin = spin + 1
+          vim.cmd.redrawstatus()
+        end)
+      )
+    end
+  else
+    timer:stop()
+    vim.cmd.redrawstatus()
+  end
+end
+
+local function on_progress(ev)
+  local value = ev.data.params.value
+  if type(value) ~= "table" then
+    return
+  end
+  busy[ev.data.client_id] = value.kind ~= "end" or nil
+  update_spinner()
 end
 
 local function search()
@@ -147,9 +202,13 @@ function M.render()
     left = left .. "%#StlAC" .. id .. "#" .. SEP.left
   end
 
-  local right = "%#StlC#" .. recording() .. search() .. diff() .. BC .. SEP.right .. B .. " %3l:%-2v "
+  local right = "%#StlC#" .. progress() .. recording() .. search() .. diff() .. BC .. SEP.right .. B .. " %3l:%-2v "
 
-  return left .. "%#StlC# " .. diagnostics() .. filename() .. "%=" .. right
+  left = left .. "%#StlC# " .. diagnostics()
+  local total = vim.o.laststatus == 3 and vim.o.columns or vim.api.nvim_win_get_width(vim.g.statusline_winid or 0)
+  local room = total - width(left .. " " .. right)
+
+  return left .. "%<" .. filename(room) .. " %=" .. right
 end
 
 function M.setup()
@@ -179,6 +238,14 @@ function M.setup()
     group = group,
     callback = function()
       vim.schedule(vim.cmd.redrawstatus)
+    end,
+  })
+  vim.api.nvim_create_autocmd("LspProgress", { group = group, callback = on_progress })
+  vim.api.nvim_create_autocmd("LspDetach", {
+    group = group,
+    callback = function(ev)
+      busy[ev.data.client_id] = nil
+      update_spinner()
     end,
   })
   vim.api.nvim_create_autocmd({ "ModeChanged", "DiagnosticChanged" }, {
