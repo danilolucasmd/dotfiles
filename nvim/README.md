@@ -56,7 +56,7 @@ j / k                      -> move by screen line
 <Esc>                      -> escape and clear hlsearch
 <C-s>                      -> save file
 < / > (visual)             -> indent and keep selection
-<M-BS> / <C-BS>            -> delete word backward (insert, cmdline)
+<M-BS> / <C-BS>            -> delete word backward (insert, cmdline, picker input)
 
 # Surround (mini.surround)
 gsa{motion}{char}          -> add surrounding (gsaiw" quotes a word)
