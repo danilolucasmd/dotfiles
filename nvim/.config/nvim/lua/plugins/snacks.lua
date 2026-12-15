@@ -224,9 +224,15 @@ local explorer = {
     return false
   end,
 
+  -- No search box over the tree. The input window is hidden rather than
+  -- removed, so the keys that would bring it back (/ and i) are unbound too.
+  layout = { preset = "sidebar", preview = false, hidden = { "input" } },
+
   win = {
     list = {
       keys = {
+        ["/"] = false,
+        ["i"] = false,
         -- Esc would otherwise close the explorer; <leader>e toggles it.
         ["<Esc>"] = function() end,
         -- Backspace would move the explorer's root up a directory.
