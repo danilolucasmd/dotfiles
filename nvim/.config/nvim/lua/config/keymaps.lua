@@ -77,10 +77,6 @@ map({ "i", "n", "s" }, "<Esc>", function()
       end
     end)
   end
-  -- An accepted LSP snippet otherwise keeps Tab jumping between its placeholders.
-  if vim.snippet.active() then
-    vim.snippet.stop()
-  end
   return "<Esc>"
 end, { expr = true, desc = "Escape and Clear hlsearch" })
 

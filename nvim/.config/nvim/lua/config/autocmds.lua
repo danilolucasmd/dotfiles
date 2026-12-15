@@ -24,27 +24,6 @@ vim.api.nvim_create_autocmd("CmdlineChanged", {
   end,
 })
 
--- 'autocomplete' opens the menu as soon as Insert starts, so after o, O or cc
--- it popped up on the empty, auto-indented line, and closing it took the
--- indent with it. It is held off until the first character is typed.
-local ac = vim.api.nvim_create_augroup("user_autocomplete_delay", { clear = true })
-vim.api.nvim_create_autocmd("InsertEnter", {
-  group = ac,
-  callback = function()
-    vim.o.autocomplete = false
-  end,
-})
-vim.api.nvim_create_autocmd("InsertCharPre", {
-  group = ac,
-  callback = function()
-    -- File buffers only: a picker's input or a prompt would otherwise get
-    -- buffer words offered under it.
-    if not vim.o.autocomplete and vim.bo.buftype == "" then
-      vim.o.autocomplete = true
-    end
-  end,
-})
-
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = vim.api.nvim_create_augroup("user_highlight_yank", { clear = true }),
   callback = function()

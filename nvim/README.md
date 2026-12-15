@@ -52,7 +52,7 @@ which-key names each prefix in its popup (set in `lua/plugins/ui.lua`): `<leader
 j / k                      -> move by screen line
 
 # Editing
-<Esc>                      -> escape, clear hlsearch, end snippet
+<Esc>                      -> escape and clear hlsearch
 <C-s>                      -> save file
 < / > (visual)             -> indent and keep selection
 <M-BS> / <C-BS>            -> delete word backward (insert, cmdline)
@@ -145,10 +145,6 @@ The Claude keys also move focus to the herdr pane on the right, where Claude Cod
 ### Statusline
 
 `lua/config/statusline.lua` draws the lualine layout on nvim's own `'statusline'`, with no plugin: mode, branch, diagnostics, file icon and path on the left; the search count (`[3/10]` while a search is highlighted), the gitsigns `+ ~ -` counts and the cursor position on the right. Its colours are read from monokai-pro's lualine theme, so they follow the theme, and the mode block and branch take the mode's colour. It sits on the bottom row: `cmdheight` is 0, ui2 shows messages in a floating window, and the statusline hides while the cmdline is open so the cmdline takes its row instead of pushing it up.
-
-### Completion
-
-Insert mode completes as you type with nvim's own completion (`'autocomplete'`), from the language server first, then words in this buffer and the other open ones. The menu waits for the first typed character, so it never opens on the blank line `o` or `cc` leaves (closing it there used to take the auto-indent with it). Nothing is preselected, so Enter still makes a new line; `<C-n>` / `<C-p>` move through the menu and `<C-y>` accepts. On an LSP item, accepting also applies its snippet or adds its import (`vim.lsp.completion.enable` on attach), and Esc ends an active snippet.
 
 ### Yank highlight
 

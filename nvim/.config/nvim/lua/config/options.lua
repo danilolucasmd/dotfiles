@@ -62,15 +62,6 @@ opt.ruler = false
 opt.cmdheight = 0
 require("vim._core.ui2").enable({ msg = { targets = "msg" } })
 
--- Completion is nvim's own (0.12). 'autocomplete' opens the menu while typing,
--- from the sources in 'complete': "o" asks the language server through
--- 'omnifunc' (vim.lsp sets it on attach), then words from this buffer and the
--- other open ones. <C-y> accepts, and on an LSP item also applies its snippet
--- or import, because plugins/lsp.lua enables vim.lsp.completion.
-opt.autocomplete = true
-opt.complete = "o,.,w,b"
-opt.completeopt = "menuone,noselect,popup,fuzzy"
-
 -- The : cmdline completes as you type (config/autocmds.lua triggers it), in a
 -- popup menu with nothing preselected, so Enter still runs what was typed and
 -- Tab picks a match. <Up>/<Down> in config/keymaps.lua walk the history
