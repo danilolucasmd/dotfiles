@@ -34,39 +34,30 @@ local diff_hl = {
   SnacksPickerGitStatusPartial = { fg = "#ffd866" },
 }
 
-return {
-  {
-    "gthelding/monokai-pro.nvim",
-    lazy = false,
-    priority = 1000,
-    config = function()
-      require("monokai-pro").setup({
-        filter = "pro",
-        override = function()
-          return {
-            NonText = { fg = "#948a8b" },
-            MiniIconsGrey = { fg = "#948a8b" },
-            MiniIconsRed = { fg = "#fd6883" },
-            MiniIconsBlue = { fg = "#85dacc" },
-            MiniIconsGreen = { fg = "#adda78" },
-            MiniIconsYellow = { fg = "#f9cc6c" },
-            MiniIconsOrange = { fg = "#f38d70" },
-            MiniIconsPurple = { fg = "#a8a9eb" },
-            MiniIconsAzure = { fg = "#a8a9eb" },
-            MiniIconsCyan = { fg = "#85dacc" }, -- same value as MiniIconsBlue for consistency
-          }
-        end,
-      })
-      vim.api.nvim_create_autocmd("ColorScheme", {
-        group = vim.api.nvim_create_augroup("user_inline_diff_hl", { clear = true }),
-        pattern = "monokai-pro",
-        callback = function()
-          for group, hl in pairs(diff_hl) do
-            vim.api.nvim_set_hl(0, group, hl)
-          end
-        end,
-      })
-      vim.cmd.colorscheme("monokai-pro")
-    end,
-  },
-}
+require("monokai-pro").setup({
+  filter = "pro",
+  override = function()
+    return {
+      NonText = { fg = "#948a8b" },
+      MiniIconsGrey = { fg = "#948a8b" },
+      MiniIconsRed = { fg = "#fd6883" },
+      MiniIconsBlue = { fg = "#85dacc" },
+      MiniIconsGreen = { fg = "#adda78" },
+      MiniIconsYellow = { fg = "#f9cc6c" },
+      MiniIconsOrange = { fg = "#f38d70" },
+      MiniIconsPurple = { fg = "#a8a9eb" },
+      MiniIconsAzure = { fg = "#a8a9eb" },
+      MiniIconsCyan = { fg = "#85dacc" }, -- same value as MiniIconsBlue for consistency
+    }
+  end,
+})
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = vim.api.nvim_create_augroup("user_inline_diff_hl", { clear = true }),
+  pattern = "monokai-pro",
+  callback = function()
+    for group, hl in pairs(diff_hl) do
+      vim.api.nvim_set_hl(0, group, hl)
+    end
+  end,
+})
+vim.cmd.colorscheme("monokai-pro")

@@ -13,79 +13,61 @@ local mason_packages = {
 
 local servers = { "biome", "lua_ls", "tailwindcss", "vtsls" }
 
-return {
-  {
-    "mason-org/mason.nvim",
-    cmd = "Mason",
-    build = ":MasonUpdate",
-    keys = { { "<leader>cm", "<cmd>Mason<cr>", desc = "Mason" } },
-    opts = {},
-    config = function(_, opts)
-      require("mason").setup(opts)
-      local registry = require("mason-registry")
-      registry.refresh(function()
-        for _, name in ipairs(mason_packages) do
-          local ok, pkg = pcall(registry.get_package, name)
-          if ok and not pkg:is_installed() then
-            pkg:install()
-          end
-        end
-      end)
-    end,
+require("mason").setup()
+local registry = require("mason-registry")
+registry.refresh(function()
+  for _, name in ipairs(mason_packages) do
+    local ok, pkg = pcall(registry.get_package, name)
+    if ok and not pkg:is_installed() then
+      pkg:install()
+    end
+  end
+end)
+vim.keymap.set("n", "<leader>cm", "<cmd>Mason<cr>", { desc = "Mason" })
+
+local icons = require("config.icons").diagnostics
+vim.diagnostic.config({
+  underline = true,
+  update_in_insert = false,
+  virtual_text = { spacing = 4, source = "if_many", prefix = "●" },
+  severity_sort = true,
+  signs = {
+    text = {
+      [vim.diagnostic.severity.ERROR] = icons.Error,
+      [vim.diagnostic.severity.WARN] = icons.Warn,
+      [vim.diagnostic.severity.HINT] = icons.Hint,
+      [vim.diagnostic.severity.INFO] = icons.Info,
+    },
   },
+})
 
-  {
-    "neovim/nvim-lspconfig",
-    event = { "BufReadPre", "BufNewFile" },
-    dependencies = { "mason-org/mason.nvim" },
-    config = function()
-      local icons = require("config.icons").diagnostics
-      vim.diagnostic.config({
-        underline = true,
-        update_in_insert = false,
-        virtual_text = { spacing = 4, source = "if_many", prefix = "●" },
-        severity_sort = true,
-        signs = {
-          text = {
-            [vim.diagnostic.severity.ERROR] = icons.Error,
-            [vim.diagnostic.severity.WARN] = icons.Warn,
-            [vim.diagnostic.severity.HINT] = icons.Hint,
-            [vim.diagnostic.severity.INFO] = icons.Info,
-          },
-        },
-      })
+vim.lsp.config("vtsls", {
+  settings = {
+    vtsls = { autoUseWorkspaceTsdk = true },
+    typescript = {
+      tsserver = { maxTsServerMemory = 16384 },
+    },
+  },
+})
 
-      vim.lsp.config("*", {
-        capabilities = require("blink.cmp").get_lsp_capabilities(),
-      })
+vim.lsp.config("lua_ls", {
+  settings = {
+    Lua = {
+      runtime = { version = "LuaJIT" },
+      workspace = { checkThirdParty = false, library = { vim.env.VIMRUNTIME } },
+      diagnostics = { globals = { "vim", "Snacks" } },
+    },
+  },
+})
 
-      vim.lsp.config("vtsls", {
-        settings = {
-          vtsls = { autoUseWorkspaceTsdk = true },
-          typescript = {
-            tsserver = { maxTsServerMemory = 16384 },
-          },
-        },
-      })
+vim.lsp.enable(servers)
 
-      vim.lsp.config("lua_ls", {
-        settings = {
-          Lua = {
-            runtime = { version = "LuaJIT" },
-            workspace = { checkThirdParty = false, library = { vim.env.VIMRUNTIME } },
-            diagnostics = { globals = { "vim", "Snacks" } },
-          },
-        },
-      })
-
-      vim.lsp.enable(servers)
-
-      vim.api.nvim_create_autocmd("LspAttach", {
-        group = vim.api.nvim_create_augroup("user_lsp_keys", { clear = true }),
-        callback = function(ev)
-          local function map(mode, lhs, rhs, desc)
-            vim.keymap.set(mode, lhs, rhs, { buffer = ev.buf, desc = desc })
-          end
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("user_lsp_keys", { clear = true }),
+  callback = function(ev)
+    local function map(mode, lhs, rhs, desc)
+      vim.keymap.set(mode, lhs, rhs, { buffer = ev.buf, desc = desc })
+    end
           -- stylua: ignore start
           map("n", "gd", function() Snacks.picker.lsp_definitions() end, "Goto Definition")
           map("n", "gr", function() Snacks.picker.lsp_references() end, "References")
@@ -106,14 +88,16 @@ return {
           map("n", "<leader>cl", "<cmd>checkhealth vim.lsp<cr>", "Lsp Info")
           map("n", "<leader>ss", function() Snacks.picker.lsp_symbols() end, "LSP Symbols")
           map("n", "<leader>sS", function() Snacks.picker.lsp_workspace_symbols() end, "LSP Workspace Symbols")
-          -- stylua: ignore end
+    -- stylua: ignore end
 
-          local client = vim.lsp.get_client_by_id(ev.data.client_id)
-          if client and client:supports_method("textDocument/inlayHint") then
-            vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
-          end
-        end,
-      })
-    end,
-  },
-}
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if client and client:supports_method("textDocument/inlayHint") then
+      vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
+    end
+    -- Lets <C-y> apply an item's extras (snippets, auto-imports) when it
+    -- comes from the 'autocomplete' menu; see config/completion.lua.
+    if client and client:supports_method("textDocument/completion") then
+      vim.lsp.completion.enable(true, client.id, ev.buf)
+    end
+  end,
+})

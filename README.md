@@ -1532,10 +1532,11 @@ them.
 
 ## 12. Our Own Projects
 
-Five of the tools this setup depends on are ours. `install.sh` installs all
-five **from GitHub over HTTPS**, not from `~/Code` — a fresh machine has no
-checkouts, and the 1Password SSH agent is not signed in that early in the run.
-So none of them starts out as a development install:
+Six of the tools this setup depends on are ours. `install.sh` installs five of
+them, and nvim installs its colour scheme itself, all **from GitHub over
+HTTPS**, not from `~/Code`: a fresh machine has no checkouts, and the
+1Password SSH agent is not signed in that early in the run. So none of them
+starts out as a development install:
 
 | Project | Installed as | Point it at a clone |
 | --- | --- | --- |
@@ -1544,6 +1545,7 @@ So none of them starts out as a development install:
 | [vtrim](https://github.com/danilolucasmd/vtrim) | `cargo install --locked --root ~/.local --git https://…` | `cargo install --path ~/Code/vtrim --root ~/.local` |
 | [herdr-clone-layout](https://github.com/danilolucasmd/herdr-clone-layout) | `herdr plugin install danilolucasmd/herdr-clone-layout --yes` | `herdr plugin link ~/Code/herdr-clone-layout` |
 | [herdr-terminal](https://github.com/danilolucasmd/herdr-terminal) | `herdr plugin install danilolucasmd/herdr-terminal --yes` | `herdr plugin link ~/Code/herdr-terminal` |
+| [monokai-pro.nvim](https://github.com/danilolucasmd/monokai-pro.nvim) | nvim's `vim.pack`, on nvim's first start | Set its `src` in `nvim/.config/nvim/lua/config/pack.lua` to `~/Code/monokai-pro.nvim` |
 
 Details that are easy to get wrong:
 
@@ -1575,6 +1577,12 @@ Details that are easy to get wrong:
   `rust` first, so both steps become no-ops instead.
 - **`herdr plugin link` needs a running herdr server**; `herdr plugin install`
   does not.
+- **monokai-pro.nvim is a fork we keep alive.** The Monokai Pro colours nvim
+  uses came from a fork of loctvl842/monokai-pro.nvim that was deleted from
+  GitHub, and upstream has drifted far enough to look different (the explorer
+  most of all). The fork's history was recovered from a `/home` snapshot and
+  republished; its `upstream` remote still points at loctvl842 for pulling
+  fixes across.
 
 ---
 
