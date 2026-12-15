@@ -191,8 +191,13 @@ hl.config({
     },
 
     misc = {
-        force_default_wallpaper = -1,
-        disable_hyprland_logo = false,
+        -- What shows when nothing covers the screen, which is not only before
+        -- hyprpaper starts: on every `hyprctl hyprpaper wallpaper` (the picker's
+        -- enter) hyprpaper 0.8 drops its old surface and decodes the new image
+        -- before mapping the next one, and the stock anime wallpaper flashed in
+        -- that gap. Off, the gap is a blink of plain background_color instead.
+        force_default_wallpaper = 0,
+        disable_hyprland_logo = true,
 
         -- Honour xdg-activation requests, so an app that asks to be raised actually
         -- gets focus. Clicking a Brave notification works through this: Brave

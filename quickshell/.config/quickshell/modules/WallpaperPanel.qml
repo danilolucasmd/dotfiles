@@ -81,6 +81,12 @@ PanelWindow {
 		focus: true
 
 		Keys.onPressed: event => {
+			// Return was pressed and the panel is only waiting for hyprpaper to
+			// catch up; anything typed now would act on a choice already made.
+			if (WallpaperState.applying) {
+				event.accepted = true;
+				return;
+			}
 			switch (event.key) {
 			// h and l next to the arrows, because the strip is walked far more
 			// than anything else here is and the hand is already on the home
@@ -116,19 +122,34 @@ PanelWindow {
 			event.accepted = true;
 		}
 
+		// The whole screen, bar included, in this window's coordinates. The
+		// window stops under the bar but hyprpaper covers the bar's strip too,
+		// so a preview cropped to the window alone was centred differently and
+		// the image jumped up by half the bar's height when the picker closed.
+		// Both wallpaper layers below fill this instead and spill under the bar,
+		// where the window clips them, landing pixel for pixel on hyprpaper.
+		Item {
+			id: desk
+
+			x: root.width - (root.screen?.width ?? root.width)
+			y: root.height - (root.screen?.height ?? root.height)
+			width: root.screen?.width ?? root.width
+			height: root.screen?.height ?? root.height
+		}
+
 		// The wallpaper that is actually up, held still for as long as the
 		// picker is open, so that the panel's first frame is indistinguishable
 		// from the desktop it covers. It is only ever seen then: once the
 		// preview below has decoded anything at all it covers this for good.
 		Image {
-			anchors.fill: parent
+			anchors.fill: desk
 
 			source: WallpaperState.current === "" ? "" : `file://${WallpaperState.current}`
 			fillMode: Image.PreserveAspectCrop
 			// Decoded at screen size and no larger: these are 2560px files and
 			// the panel is showing one of them on a 1080p screen.
-			sourceSize.width: root.width
-			sourceSize.height: root.height
+			sourceSize.width: desk.width
+			sourceSize.height: desk.height
 			asynchronous: true
 			smooth: true
 		}
@@ -154,7 +175,7 @@ PanelWindow {
 		Item {
 			id: preview
 
-			anchors.fill: parent
+			anchors.fill: desk
 
 			readonly property string target: WallpaperState.selected ? `file://${WallpaperState.selected.path}` : ""
 			// The layer being shown. The other one is the spare the next
@@ -219,8 +240,8 @@ PanelWindow {
 				z: 1
 
 				fillMode: Image.PreserveAspectCrop
-				sourceSize.width: root.width
-				sourceSize.height: root.height
+				sourceSize.width: desk.width
+				sourceSize.height: desk.height
 				asynchronous: true
 				smooth: true
 
@@ -239,8 +260,8 @@ PanelWindow {
 				z: 0
 
 				fillMode: Image.PreserveAspectCrop
-				sourceSize.width: root.width
-				sourceSize.height: root.height
+				sourceSize.width: desk.width
+				sourceSize.height: desk.height
 				asynchronous: true
 				smooth: true
 
@@ -269,6 +290,7 @@ PanelWindow {
 			anchors.bottom: parent.bottom
 
 			height: card.height + 120
+			visible: !WallpaperState.applying
 
 			gradient: Gradient {
 				GradientStop {
@@ -295,6 +317,7 @@ PanelWindow {
 			width: Math.min(parent.width - 80, root.stripWidth + root.pad * 2)
 			implicitHeight: column.implicitHeight + root.pad * 2
 
+			visible: !WallpaperState.applying
 			radius: 10
 			color: Theme.tooltipBg
 			border.width: 1

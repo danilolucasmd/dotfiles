@@ -82,10 +82,18 @@ Singleton {
 		if (!wallpaper)
 			return;
 
+		// The panel stays open, already showing this wallpaper full-screen,
+		// until the setter exits, which `set` holds off until hyprpaper has it
+		// on screen. Closing here instead flashed the previous wallpaper in the
+		// gap while hyprpaper decoded the new one.
+		applying = true;
 		setter.command = [`${Paths.scripts}/wallpaper.sh`, "set", wallpaper.path];
 		setter.running = true;
-		panelOpen = false;
 	}
+
+	// Set from Return until hyprpaper has the new wallpaper up: the panel
+	// hides its strip and ignores keys meanwhile, so it reads as already done.
+	property bool applying: false
 
 	JsonScript {
 		id: source
@@ -102,5 +110,10 @@ Singleton {
 
 	Process {
 		id: setter
+
+		onExited: {
+			root.applying = false;
+			root.panelOpen = false;
+		}
 	}
 }
