@@ -14,16 +14,6 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Opens the completion menu while typing a : command, rather than only on Tab.
--- Searches with / and ? are left alone.
-vim.api.nvim_create_autocmd("CmdlineChanged", {
-  group = vim.api.nvim_create_augroup("user_cmdline_complete", { clear = true }),
-  pattern = ":",
-  callback = function()
-    vim.fn.wildtrigger()
-  end,
-})
-
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = vim.api.nvim_create_augroup("user_highlight_yank", { clear = true }),
   callback = function()

@@ -33,6 +33,7 @@ nvim-pack-lock.json      plugin revisions, written by vim.pack
 - [which-key.nvim](https://github.com/folke/which-key.nvim): the key hint popup
 - [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim): git signs, hunks, and the diff views
 - [conform.nvim](https://github.com/stevearc/conform.nvim): format on save
+- [blink.cmp](https://github.com/saghen/blink.cmp): completion as you type, in Insert mode and on the `:` cmdline (pinned to a release tag for its prebuilt matcher)
 - [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter): parsers, highlighting and indent (main branch)
 - [claudecode.nvim](https://github.com/coder/claudecode.nvim): sends files, selections and hunks to Claude Code
 
@@ -150,9 +151,11 @@ The Claude keys also move focus to the herdr pane on the right, where Claude Cod
 
 Yanked text flashes briefly (`vim.hl.on_yank()` on `TextYankPost`).
 
-### Command completion
+### Completion
 
-The `:` cmdline opens its completion menu as you type (`wildtrigger()` on `CmdlineChanged`), fuzzy and with nothing preselected, so Enter runs what was typed and Tab picks a match. Searches with `/` and `?` are left alone.
+blink.cmp completes as you type (`lua/plugins/completion.lua`), from the language server (including the snippets it offers), file paths and buffer words. It uses the `enter` preset: Enter accepts, `<C-n>` / `<C-p>` move, `<C-y>` selects and accepts. Docs open beside the menu after 200ms, ghost text previews the selection, and accepting a function adds its brackets.
+
+On the cmdline the menu only opens for `:` commands, with nothing preselected so Enter runs what was typed; Tab picks a match. nvim 0.12's own `'autocomplete'` was tried in its place and dropped: typing fast landed letters a place behind the cursor while it waited on the language server.
 
 ### Colours
 

@@ -2,6 +2,10 @@
 -- config in lsp/<name>.lua beside init.lua (nvim reads that folder itself, so
 -- nvim-lspconfig is not needed). The binaries, and the formatters conform runs,
 -- are system packages from install.sh.
+-- Tells every server what blink can do with completion items (snippets,
+-- resolving docs, additional edits).
+vim.lsp.config("*", { capabilities = require("blink.cmp").get_lsp_capabilities() })
+
 vim.lsp.enable({ "biome", "lua_ls", "tailwindcss", "vtsls" })
 
 local icons = require("config.icons").diagnostics

@@ -10,6 +10,7 @@ for _, name in ipairs({
   "ui",
   "editor",
   "git",
+  "completion",
   "lsp",
   "formatting",
   "treesitter",

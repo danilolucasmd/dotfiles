@@ -35,6 +35,9 @@ vim.pack.add({
   gh("folke/which-key.nvim"),
   gh("lewis6991/gitsigns.nvim"),
   gh("stevearc/conform.nvim"),
+  -- A release tag, so blink downloads its prebuilt fuzzy matcher instead of
+  -- needing a Rust toolchain.
+  { src = gh("saghen/blink.cmp"), version = vim.version.range("*") },
   { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" },
   gh("coder/claudecode.nvim"),
 }, { confirm = false })

@@ -62,11 +62,5 @@ opt.ruler = false
 opt.cmdheight = 0
 require("vim._core.ui2").enable({ msg = { targets = "msg" } })
 
--- The : cmdline completes as you type (config/autocmds.lua triggers it), in a
--- popup menu with nothing preselected, so Enter still runs what was typed and
--- Tab picks a match. <Up>/<Down> in config/keymaps.lua walk the history
--- instead of the menu.
-opt.wildmode = "noselect:lastused,full"
-opt.wildoptions = "pum,fuzzy"
 opt.pumheight = 10
 opt.pumblend = 10
