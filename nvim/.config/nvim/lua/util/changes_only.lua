@@ -9,13 +9,12 @@
 -- folds match the signs. Both lists are already in buffer coordinates (staged
 -- hunks are HEAD against the buffer), which is all a fold needs.
 --
--- A global mode, like the inline diff: toggled with <leader>gc, switched on
--- with it by the explorer's M filter, and applied to whichever file window is
--- entered. Folding is a window option, so the options are set with
--- vim.wo[0][0] (local to this window *and* buffer) and the originals are saved
--- on the buffer. Turning the mode off restores the visible windows at once;
--- a buffer hidden at the time still carries the fold options, and is restored
--- the next time it is entered.
+-- A global mode, like the inline diff: toggled with <leader>gc and applied to
+-- whichever file window is entered. Folding is a window option, so the options
+-- are set with vim.wo[0][0] (local to this window *and* buffer) and the
+-- originals are saved on the buffer. Turning the mode off restores the visible
+-- windows at once; a buffer hidden at the time still carries the fold options,
+-- and is restored the next time it is entered.
 local M = {}
 
 local CONTEXT = 3

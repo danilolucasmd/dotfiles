@@ -1,6 +1,23 @@
--- Options first: mapleader has to exist before any plugin spec registers a
--- <leader> key. Keymaps and autocmds come after lazy.nvim so `Snacks` is loaded.
+-- Options first: mapleader has to exist before any plugin registers a <leader>
+-- key. The theme goes before the rest so nothing draws in the default colours,
+-- and snacks right after it, since most of what follows calls the `Snacks`
+-- global it defines.
 require("config.options")
-require("config.lazy")
+require("config.pack")
+for _, name in ipairs({
+  "theme",
+  "snacks",
+  "ui",
+  "editor",
+  "git",
+  "completion",
+  "lsp",
+  "formatting",
+  "treesitter",
+  "claudecode",
+}) do
+  require("plugins." .. name)
+end
+require("config.statusline").setup()
 require("config.keymaps")
 require("config.autocmds")

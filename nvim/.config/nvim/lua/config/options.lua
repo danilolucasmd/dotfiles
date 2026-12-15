@@ -6,13 +6,12 @@ vim.g.autoformat = true
 
 local opt = vim.opt
 
-opt.autowrite = true
 opt.clipboard = vim.env.SSH_CONNECTION and "" or "unnamedplus"
-opt.completeopt = "menu,menuone,noselect"
-opt.conceallevel = 2
 opt.confirm = true
 opt.cursorline = true
 opt.expandtab = true
+-- fold = " " keeps the changes-only dividers (<leader>gc) a solid band instead
+-- of a row of dots; foldopen/foldclose are the icons Snacks' statuscolumn draws.
 opt.fillchars = {
   foldopen = "",
   foldclose = "",
@@ -21,34 +20,25 @@ opt.fillchars = {
   diff = "╱",
   eob = " ",
 }
+-- Everything starts unfolded. This is also what <leader>gc restores when it is
+-- switched off (util/changes_only.lua puts the window's fold options back), so
+-- with a foldlevel of 0 its folds would be left behind closed.
 opt.foldlevel = 99
 opt.foldmethod = "indent"
 opt.foldtext = ""
-opt.formatoptions = "jcroqlnt"
-opt.grepformat = "%f:%l:%c:%m"
-opt.grepprg = "rg --vimgrep"
 opt.ignorecase = true
-opt.inccommand = "nosplit"
-opt.jumpoptions = "view"
 opt.laststatus = 3
 opt.linebreak = true
-opt.list = true
 opt.mouse = "a"
 opt.number = true
-opt.pumblend = 10
-opt.pumheight = 10
 opt.relativenumber = true
-opt.ruler = false
 opt.scrolloff = 4
 opt.shiftround = true
 opt.shiftwidth = 2
-opt.shortmess:append({ W = true, I = true, c = true, C = true })
-opt.showmode = false
 opt.sidescrolloff = 8
 opt.signcolumn = "yes"
 opt.smartcase = true
 opt.smartindent = true
-opt.smoothscroll = true
 opt.spelllang = { "en" }
 opt.splitbelow = true
 opt.splitkeep = "screen"
@@ -57,12 +47,20 @@ opt.tabstop = 2
 opt.termguicolors = true
 opt.timeoutlen = 300
 opt.undofile = true
-opt.undolevels = 10000
 opt.updatetime = 200
-opt.virtualedit = "block"
-opt.wildmode = "longest:full,full"
-opt.winminwidth = 5
 opt.wrap = false
 
--- The bundled markdown ftplugin forces 4-space indents.
-vim.g.markdown_recommended_style = 0
+-- The mode and cursor position are in the statusline (config/statusline.lua).
+opt.showmode = false
+opt.ruler = false
+
+-- cmdheight 0 puts the statusline on the bottom row: the cmdline only takes a
+-- row while typing (config/statusline.lua hides the statusline for that time),
+-- and messages go to ui2's floating message window instead of that row. ui2
+-- (0.12) redraws the cmdline and messages, with no "Press ENTER" stops; it is
+-- experimental, which is why it is opted into here rather than on by default.
+opt.cmdheight = 0
+require("vim._core.ui2").enable({ msg = { targets = "msg" } })
+
+opt.pumheight = 10
+opt.pumblend = 10
