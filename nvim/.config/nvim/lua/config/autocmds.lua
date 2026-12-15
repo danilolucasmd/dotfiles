@@ -1,0 +1,25 @@
+-- q closes the throwaway windows: help, quickfix, :checkhealth and gitsigns'
+-- blame. Scheduled so the map lands after the filetype plugin's own maps.
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("user_close_with_q", { clear = true }),
+  pattern = { "checkhealth", "gitsigns-blame", "help", "qf" },
+  callback = function(event)
+    vim.bo[event.buf].buflisted = false
+    vim.schedule(function()
+      vim.keymap.set("n", "q", function()
+        vim.cmd("close")
+        pcall(vim.api.nvim_buf_delete, event.buf, { force = true })
+      end, { buffer = event.buf, silent = true, desc = "Quit Buffer" })
+    end)
+  end,
+})
+
+-- Opens the completion menu while typing a : command, rather than only on Tab.
+-- Searches with / and ? are left alone.
+vim.api.nvim_create_autocmd("CmdlineChanged", {
+  group = vim.api.nvim_create_augroup("user_cmdline_complete", { clear = true }),
+  pattern = ":",
+  callback = function()
+    vim.fn.wildtrigger()
+  end,
+})

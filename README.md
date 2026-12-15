@@ -1164,7 +1164,7 @@ integrated with it went with it:
   Alt+Shift+hjkl swaps the focused pane with its neighbour that way, through
   herdr's own `swap_pane_*` actions rather than navigate.sh.
 - `claudecode.nvim`'s "jump to the Claude pane" binding uses
-  `herdr pane focus --current --direction right`.
+  `herdr pane focus --direction right --pane $HERDR_PANE_ID`.
 - The fzf-tab completion menu renders inline. `ftb-tmux-popup` drew it in a
   floating tmux popup and hangs outside tmux rather than falling back.
 - Claude Code's tmux hooks — fourteen events routed into `tmux-agent-sidebar`,
