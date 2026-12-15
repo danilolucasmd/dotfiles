@@ -66,4 +66,11 @@ vim.g.markdown_recommended_style = 0
 -- ui2 (0.12) redraws the cmdline and messages: no "Press ENTER" stops, and the
 -- cmdline is highlighted as it is typed. It replaced noice.nvim. Experimental
 -- for now, which is why it is opted into here rather than on by default.
-require("vim._core.ui2").enable({})
+-- cmdheight 0 puts the statusline on the bottom row, as it was under noice: the
+-- cmdline only takes a row while typing, and messages go to ui2's floating
+-- message window instead of that row.
+opt.cmdheight = 0
+-- The mode and cursor position are in the statusline (config/statusline.lua).
+opt.showmode = false
+opt.ruler = false
+require("vim._core.ui2").enable({ msg = { targets = "msg" } })

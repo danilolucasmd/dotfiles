@@ -19,5 +19,6 @@ for _, name in ipairs({
   require("plugins." .. name)
 end
 require("config.completion")
+require("config.statusline").setup()
 require("config.keymaps")
 require("config.autocmds")
