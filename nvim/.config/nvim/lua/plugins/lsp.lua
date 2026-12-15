@@ -10,6 +10,9 @@ vim.lsp.enable({ "biome", "lua_ls", "tailwindcss", "vtsls" })
 
 local icons = require("config.icons").diagnostics
 vim.diagnostic.config({
+  -- The message after the code, which nvim 0.11 stopped showing by default.
+  virtual_text = { spacing = 4, source = "if_many", prefix = "●" },
+  severity_sort = true,
   signs = {
     text = {
       [vim.diagnostic.severity.ERROR] = icons.Error,
@@ -35,5 +38,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
       vim.lsp.buf.code_action({ apply = true, context = { only = { "source.organizeImports" }, diagnostics = {} } })
     end, "Organize Imports")
     -- stylua: ignore end
+
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if client and client:supports_method("textDocument/inlayHint") then
+      vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
+    end
   end,
 })
