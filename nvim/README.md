@@ -21,7 +21,7 @@ nvim-pack-lock.json      plugin revisions, written by vim.pack
 
 ## Plugins
 
-Plugins are installed by nvim's own manager, `vim.pack`, on the first start, and pinned in `nvim-pack-lock.json`. `<leader>l` reviews and applies updates.
+    Plugins are installed by nvim's own manager, `vim.pack`, on the first start, and pinned in `nvim-pack-lock.json`. `<leader>l` reviews and applies updates.
 
 - [monokai-pro.nvim](https://github.com/danilolucasmd/monokai-pro.nvim): the colour scheme (a fork we keep alive)
 - [snacks.nvim](https://github.com/folke/snacks.nvim): explorer, pickers, notifier, indent guides, toggles, git browse
@@ -71,6 +71,11 @@ n / N                      -> next / prev search result
 q                          -> close help/quickfix/checkhealth/blame
 <leader>bd                 -> delete buffer
 <leader>bo                 -> delete other buffers
+<S-h> / <S-l>              -> prev / next buffer
+<leader>bH / <leader>bL    -> move buffer left / right
+<leader>bp                 -> toggle pin
+<leader>br                 -> delete buffers to the right
+<leader>bl                 -> delete buffers to the left
 <leader>fn                 -> new file
 
 # Find (pickers)
