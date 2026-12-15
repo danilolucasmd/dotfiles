@@ -248,7 +248,16 @@ require("snacks").setup({
     -- from the explorer never left it. The toggle moves to Alt+Shift+h (and
     -- stays on H in the explorer).
     win = {
-      input = { keys = { ["<a-h>"] = false, ["<a-H>"] = { "toggle_hidden", mode = { "i", "n" } } } },
+      input = {
+        keys = {
+          ["<a-h>"] = false,
+          ["<a-H>"] = { "toggle_hidden", mode = { "i", "n" } },
+          -- The input is a prompt buffer, where the global <M-BS> -> <C-w>
+          -- starts a window command instead, so these use snacks' own <c-s-w>.
+          ["<M-BS>"] = { "<c-s-w>", mode = { "i" }, expr = true, desc = "delete word" },
+          ["<C-BS>"] = { "<c-s-w>", mode = { "i" }, expr = true, desc = "delete word" },
+        },
+      },
       list = { keys = { ["<a-h>"] = false, ["<a-H>"] = "toggle_hidden" } },
     },
     sources = { explorer = explorer },
