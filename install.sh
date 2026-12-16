@@ -1625,6 +1625,22 @@ try "NAS automount" sudo systemctl daemon-reload
 try "NAS automount" sudo systemctl restart remote-fs.target
 
 ############################################################
+# TRASH                                                    #
+############################################################
+
+# ~/Trash is a symlink into the freedesktop trash that yazi's d (and every GTK
+# app) moves files to, so it sits in the home folder beside NAS instead of
+# behind a hidden path. It points at files/, not the Trash root: the root also
+# holds info/, the .trashinfo records that say where each file came from, and
+# showing those next to the files would only be clutter. Moving a file out of
+# ~/Trash by hand leaves its record behind, which is harmless; trash-restore
+# style tools just stop listing it. mkdir first because the trash only exists
+# once something has been deleted, and a link to nothing would show as broken.
+echo "==> Linking ~/Trash"
+mkdir -p "$HOME/.local/share/Trash/files" "$HOME/.local/share/Trash/info"
+[ -e "$HOME/Trash" ] && [ ! -L "$HOME/Trash" ] || ln -sfn "$HOME/.local/share/Trash/files" "$HOME/Trash"
+
+############################################################
 # SERVICES                                                 #
 ############################################################
 

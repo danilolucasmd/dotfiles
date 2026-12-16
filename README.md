@@ -1893,6 +1893,9 @@ nothing is in the pipe but `cat`, so an image piped in still copies as bytes.
   is off fails after five seconds instead of hanging. The password is per
   machine: `post-install.sh` runs `nas-setup`, which writes it root-only to
   `/etc/samba/credentials/pinas`. Run `nas-setup` again to change the password
+- `~/Trash` is a symlink, made by `install.sh`, to `~/.local/share/Trash/files`:
+  the trash that yazi's <kbd>d</kbd> and every GTK app move deleted files to,
+  so it is browsable from the home folder like any other
 - Video opens in mpv everywhere: `install.sh` makes it the xdg handler for
   every `video/*` type its desktop file claims, which covers anything that
   xdg-opens a video, and
