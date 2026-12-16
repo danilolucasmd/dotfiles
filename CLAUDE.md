@@ -83,6 +83,19 @@ points, not replacing the running system with one; the command enforces this by
 refusing without a terminal, but the prohibition is the point, not the check.
 Tell the user which snapshot to roll back to and let them do it.
 
+## Bulk data stays out of snapshots
+
+A snapshot pins every file it saw, so a deleted download keeps its space for
+weeks. When a change adds something that stores bulk, re-downloadable data (a
+game launcher, a model runner, a VM or container tool, a big cache), add its
+data path to `HOME_PATHS` or `ROOT_PATHS` in `snapshots/exclude.sh`, and tell
+the user to run `snapshots/exclude.sh --purge` once to convert it and free what
+existing snapshots already hold. It needs sudo, so it is theirs to run.
+
+Never list anything irreplaceable: saves, configs, documents. A path there gets
+no snapshot protection at all, which is why Steam's `compatdata` (Proton saves)
+is deliberately not on the list.
+
 ## A change is not done until it is portable
 
 Anything a fresh Arch install would need belongs in this repo: the config in a

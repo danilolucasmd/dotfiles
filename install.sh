@@ -748,6 +748,12 @@ if [[ "$(findmnt -no FSTYPE /)" == "btrfs" ]]; then
 
   sudo systemctl enable snapper-timeline.timer snapper-cleanup.timer
 
+  # Downloads, games, caches, AI models and container/VM images each become a
+  # subvolume of their own, which no snapshot descends into. Without it a
+  # deleted 200G download stays on disk for as long as the snapshots that saw
+  # it, up to four weeks. The list and the reasoning are in the script.
+  try "exclude bulk data from snapshots" "$DOTFILES/snapshots/exclude.sh"
+
   # -- Limine ------------------------------------------------------------
 
   # Where the ESP actually is. /boot on the archinstall systemd-boot layout this

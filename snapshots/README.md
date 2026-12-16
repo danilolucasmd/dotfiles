@@ -130,6 +130,29 @@ aged out by a run of routine installs. It does this by **package name**, not by
 command, because snap-pac matches the parent command line exactly and `yay`
 builds an argument list nothing would predict.
 
+## What is kept out of snapshots
+
+`exclude.sh` makes downloads, games, `~/.cache` (Hugging Face models live
+there), Docker Desktop's VM disk, Steam's game files and shader cache,
+`/var/lib/docker` and ollama's models into subvolumes of their own. btrfs does
+not descend into a nested subvolume when it snapshots the parent, so none of
+that data is ever pinned by a snapshot: deleting it frees the space at once.
+The price is that `restore-file` cannot bring it back, so only data that can
+be downloaded again goes on the list; Steam's `compatdata`, where Proton keeps
+saves, stays snapshotted on purpose.
+
+The home paths are nested subvolumes, which is fine because `/home` is never
+rolled back as a whole. The root paths are not: a rollback replaces `@`, and a
+subvolume nested inside it would be stranded in the old one. They are flat
+top-level subvolumes (`@docker`, `@ollama`) mounted through `/etc/fstab`
+instead, the same arrangement archinstall uses for `@log` and `@pkg`.
+
+`install.sh` runs it on every pass. Converting a populated directory skips
+anything a running program holds open, so on a live machine run it from a TTY
+after logging out. `exclude.sh --purge` also deletes the listed paths from
+every snapshot that already exists, which is what reclaims the space they hold
+today; run it once after adding a path to the list.
+
 ## A snapshot is not a backup
 
 Everything here lives on the same filesystem on the same disk. It survives a

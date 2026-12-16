@@ -1375,6 +1375,22 @@ with today's kernel and an old `/usr/lib/modules` that no longer matches it.
 snapshot is made, deduplicated by hash. Omarchy does the same thing, which is
 where the idea came from.
 
+### What is kept out of snapshots
+
+A snapshot pins every file it saw, so a deleted 200G download used to stay on
+disk until the last home snapshot holding it aged out. `snapshots/exclude.sh`
+makes the bulk, re-downloadable data into subvolumes of their own, which no
+snapshot includes: `~/Downloads`, `~/Games`, `~/.cache` (AI models included),
+Docker Desktop's VM disk, Steam's game files and shader cache,
+`/var/lib/docker` and ollama's models. `install.sh` runs it on every pass.
+Nothing there can be recovered with `restore-file`, so saves and anything
+else irreplaceable stay off the list.
+
+Converting a directory that is already full skips whatever a running program
+holds open, so on a live machine log out and run it from a TTY.
+`exclude.sh --purge` additionally deletes those paths from the snapshots that
+already exist, which is what gives back the space they hold.
+
 ### The one number to keep an eye on
 
 The ESP is 1 GiB on an archinstall layout and holds every snapshot's kernel, so
