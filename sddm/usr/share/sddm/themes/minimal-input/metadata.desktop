@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Minimal
+Description=The lock screen, as a login screen
+Author=danilolucasmd
+Type=sddm-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=minimal-input
+Theme-API=2.0
+# Without this sddm runs the Qt 5 greeter, which has no QtQuick.Effects and so
+# no blur short of the qt5-graphicaleffects package, gone from the repos.
+QtVersion=6

@@ -585,6 +585,14 @@ for segment in sddm usr share sddm themes minimal-input; do
   sudo chmod o+x "$theme_path"
 done
 
+# The theme draws the current wallpaper, through the same
+# ~/.local/state/hypr/wallpaper link hyprlock reads. Whatever tool creates
+# ~/.local/state first tends to make it 700; o+x lets the sddm user walk through
+# to that one name without being able to list anything. The rest of the path,
+# ~/.local/state/hypr and the wallpapers in this repo, is already 755.
+mkdir -p "$HOME/.local/state/hypr"
+chmod o+x "$HOME/.local/state"
+
 sudo systemctl enable sddm
 
 ############################################################

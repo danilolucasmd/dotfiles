@@ -842,6 +842,21 @@ plumbing: `list` for what the panel draws, `set` for the link and the one
 There is no preload and no unload, because hyprpaper 0.8 has dropped both
 requests and loads on demand.
 
+The login screen is the third reader. The SDDM theme in
+`sddm/usr/share/sddm/themes/minimal-input` redraws `hyprlock.conf` in QML (the
+blurred wallpaper, the clock, the date, the outlined password field) so booting
+and unlocking look like the same place, and its `theme.conf` points at the same
+link, so it follows the picker too. Two things make that work. The theme
+declares `QtVersion=6` in `metadata.desktop`, because the Qt 5 greeter has no
+blur without `qt5-graphicaleffects`, which has left the repos. And the `sddm`
+user has to reach the link, which means traversing `~/.local/state`, created
+`700` by whichever tool got there first; `install.sh` adds `o+x` to it, which
+allows walking through it to a known name but not listing it. With that bit
+missing the greeter shows the same layout on black. A change to `hyprlock.conf`
+wants the same change in `Main.qml`; its header says how hyprlock's points and
+centre-relative offsets convert. `sddm-greeter-qt6 --test-mode --theme <dir>`
+draws it in a window, where the layout can be checked without logging out.
+
 Every panel is also reachable by name from the launcher, for the ones whose
 keybind you do not have in your fingers yet. `panels/` is a stow package of
 desktop entries — one per panel, each a single
