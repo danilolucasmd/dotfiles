@@ -13,6 +13,9 @@ prepend_keymap = [
 	# rather than `shell -- ya emit quit`: the shell command is itself a running
 	# task when the quit lands, and yazi flashed its "unfinished tasks" prompt.
 	{ on = "<Esc>", run = "plugin picker-esc", desc = "Escape, or cancel the file picker" },
+	# The preset's Space also moves down a row, which lands the cursor on a file
+	# you did not mean to act on next; this one only toggles.
+	{ on = "<Space>", run = "toggle", desc = "Toggle the current selection state" },
 	{ on = "y", run = [ "yank", "shell -- ~/.config/yazi/copy-files.sh %s" ], desc = "Yank, and copy the files to the clipboard" },
 	# Drives, the part of a file manager's sidebar yazi has no place for. mount.yazi
 	# (pinned in package.toml) lists every disk through lsblk and mounts, unmounts
