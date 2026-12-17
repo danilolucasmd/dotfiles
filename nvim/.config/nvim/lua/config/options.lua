@@ -62,5 +62,41 @@ opt.ruler = false
 opt.cmdheight = 0
 require("vim._core.ui2").enable({ msg = { targets = "msg" } })
 
+-- Save, undo/redo, line-count, error, warning and quickfix messages go to
+-- Snacks' notifier instead.
+-- Line counts ("3 lines yanked", "3 fewer lines") have no kind of their own,
+-- and a save first sends the bare file name, which the full line replaces.
+local levels = vim.log.levels
+local notify_kinds = {
+  bufwrite = levels.INFO,
+  undo = levels.INFO,
+  quickfix = levels.INFO,
+  wmsg = levels.WARN,
+  emsg = levels.ERROR,
+  echoerr = levels.ERROR,
+  lua_error = levels.ERROR,
+  rpc_error = levels.ERROR,
+}
+local ui2_msg = require("vim._core.ui2.messages")
+local msg_show = ui2_msg.msg_show
+ui2_msg.msg_show = function(kind, content, ...)
+  local chunks = {}
+  for _, chunk in ipairs(content) do
+    chunks[#chunks + 1] = chunk[2]
+  end
+  local text = table.concat(chunks)
+  if kind == "bufwrite" and not text:match("%dB") then
+    return
+  end
+  local level = notify_kinds[kind] or (kind == "" and text:match("^%d+ [%a ]*lines?") and levels.INFO)
+  if level then
+    vim.schedule(function()
+      vim.notify(text, level)
+    end)
+    return
+  end
+  return msg_show(kind, content, ...)
+end
+
 opt.pumheight = 10
 opt.pumblend = 10
