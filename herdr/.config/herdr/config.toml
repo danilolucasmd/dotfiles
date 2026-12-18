@@ -44,6 +44,7 @@ zoom = ["prefix+z", "cmd+shift+ctrl+alt+f"]
 # (was prefix+s). prefix+w is left unbound.
 workspace_picker = "prefix+s"
 settings = "prefix+period"
+open_worktree = "prefix+shift+o"
 
 [[keys.command]]
 key = "cmd+shift+ctrl+alt+h"
