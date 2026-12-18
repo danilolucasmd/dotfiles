@@ -313,8 +313,20 @@ pac \
   noto-fonts \
   stow
 
+# CPU microcode, picked by vendor rather than listed, because the desktop has
+# been both: an i5-9600K first, a Ryzen 7 5800X3D after a board swap. Before
+# this step the package only existed if the Arch installer happened to add it,
+# and after that swap the machine kept intel-ucode and had no AMD microcode at
+# all until it was installed by hand. The `microcode` hook in mkinitcpio embeds
+# whichever one is present into the early CPIO, so it lands on the next image
+# rebuild with nothing else to wire up. A VM or an unknown vendor gets neither.
+case "$(awk -F': ' '/^vendor_id/ { print $2; exit }' /proc/cpuinfo)" in
+  AuthenticAMD) pac amd-ucode ;;
+  GenuineIntel) pac intel-ucode ;;
+esac
+
 ############################################################
-# IPv6 (off)                                               #
+# IPv6 (off)                                             #
 ############################################################
 
 # IPv6 is switched off on this machine, on purpose, for the whole system.

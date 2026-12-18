@@ -92,9 +92,11 @@ The cost on NVIDIA is that the console runs on the EFI framebuffer until
 `nvidia_drm` loads at the udev stage. That is the normal arrangement for the
 proprietary driver.
 
-`/boot/intel-ucode.img` (15 MiB) is unreferenced — the `microcode` hook embeds
-microcode in the early CPIO already — and is free to delete if the partition
-ever gets tight.
+The `/boot/*-ucode.img` file the microcode package drops on the ESP is
+unreferenced, because the `microcode` hook already embeds the microcode in the
+early CPIO. It is free to delete if the partition ever gets tight. That matters
+on Intel (`intel-ucode.img` is 15 MiB); on AMD, `amd-ucode.img` is 300 KiB and
+not worth the bother.
 
 ## What happens when the budget is exceeded
 

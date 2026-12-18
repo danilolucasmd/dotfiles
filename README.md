@@ -585,10 +585,12 @@ queue depth `dd` cannot produce — forking a process per 4 KiB read times the
 fork, not the drive — and `fio` is a package nothing else here needs.
 
 One gap worth knowing about: **this board's fan speeds are not readable.** The
-Z370M AORUS has an ITE IT8686E behind an ACPI resource conflict, and the
-mainline kernel has no driver for it, so only the GPU fan — which comes from
-`nvidia-smi` — has a number. CPU and case fans would need the out-of-tree
-`it87-dkms` and `acpi_enforce_resources=lax`, neither of which is installed.
+B550M AORUS ELITE's Super I/O chip sits behind an ACPI resource conflict, so no
+hwmon driver binds to it, and the `gigabyte_wmi` driver that does load only
+reports temperatures. Only the GPU fan (read from `nvidia-smi`) has a
+number. CPU and case fans would need the out-of-tree `it87-dkms` and
+`acpi_enforce_resources=lax`, neither of which is installed. (The Z370M AORUS
+this machine ran on before had the same problem, with an IT8686E.)
 
 The display module is the one thing in the bar that is about the screen it is
 drawn on rather than about the machine, so each screen's bar gets its own: the

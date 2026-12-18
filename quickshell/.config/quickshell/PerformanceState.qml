@@ -32,13 +32,15 @@ Singleton {
 	// Thresholds
 	//
 	// Two numbers per subsystem: where it goes amber, and where it goes red.
-	// Temperatures are the interesting ones. This i5-9600K reports high at
-	// 84°C and critical at 100°C, and Ampere begins pulling clocks back around
-	// 83°C, so amber lands a little below each and red at the point where the
-	// chip is already defending itself.
+	// Temperatures are the interesting ones. The Ryzen 7 5800X3D's limit is
+	// 90°C, and the stacked cache makes it run hot by design: the 80s under an
+	// all-core load are normal, not a warning, so amber starts at 85 rather than
+	// the 80 the i5-9600K before it got. Ampere begins pulling clocks back
+	// around 83°C. Amber lands a little below each limit and red at the point
+	// where the chip is already defending itself.
 	// ------------------------------------------------------------------
 
-	readonly property int cpuTempWarm: 80
+	readonly property int cpuTempWarm: 85
 	readonly property int cpuTempHot: 90
 	readonly property int gpuTempWarm: 75
 	readonly property int gpuTempHot: 85
