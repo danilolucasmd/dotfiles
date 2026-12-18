@@ -171,7 +171,7 @@ In the explorer source's `transform`, while the flag is on, any item whose tree 
 
 While the filter is on, hidden files are turned on too, because every stow package keeps its files under `.config`; switching it off restores whatever hidden was before. Turning it on also switches `<leader>gc` on and `<leader>gv` off, since it means reviewing and starts from the plain file with only the changed lines; both keep their state after it is off. In the finder, every folder on the way to a changed file is opened on each find, so nothing stays collapsed, including changes that appear while the filter is on.
 
-`util/diffstat.lua` adds `+12 -3` counts beside each changed file and the repo-wide total in the title, from `git diff HEAD --numstat` plus a line count of untracked files. It also lists deleted files, which are injected back into the tree since the tree is read from disk and has no node for them.
+`util/diffstat.lua` adds `+12 -3` counts beside each changed file, the total for the tree on its top folder's row, and the repo-wide total in the title, from `git diff HEAD --numstat` plus a line count of untracked files. It also lists deleted files, which are injected back into the tree since the tree is read from disk and has no node for them.
 
 Snacks caches the explorer's git status for 15 minutes and only watches while an explorer is open, so the status is refetched whenever an explorer opens and whenever nvim regains focus. Without that, a commit made elsewhere left the filter showing files that were no longer changed.
 
