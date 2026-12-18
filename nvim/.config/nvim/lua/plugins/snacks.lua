@@ -130,6 +130,32 @@ local explorer = {
     local ret = require("snacks.picker.format").file(item, picker)
     local partial = not item.dir and item.status and item.status:match("^[MADRC][MD]$")
     local stat = not item.dir and require("util.diffstat").files[item.file]
+    if item.dir and not item.parent then
+      local total = { add = 0, del = 0 }
+      local prefix = item.file .. "/"
+      for path, s in pairs(require("util.diffstat").files) do
+        if path:sub(1, #prefix) == prefix then
+          total.add, total.del = total.add + s.add, total.del + s.del
+        end
+      end
+      local counts = {}
+      if total.add > 0 then
+        counts[#counts + 1] = { "+" .. total.add .. " ", "GitSignsAdd" }
+      end
+      if total.del > 0 then
+        counts[#counts + 1] = { "-" .. total.del .. " ", "GitSignsDelete" }
+      end
+      if #counts > 0 then
+        for _, chunk in ipairs(ret) do
+          if chunk.virt_text_pos == "right_align" then
+            chunk.virt_text = vim.list_extend(counts, chunk.virt_text)
+            return ret
+          end
+        end
+        ret[#ret + 1] = { col = 0, virt_text = counts, virt_text_pos = "right_align", hl_mode = "combine" }
+      end
+      return ret
+    end
     if not stat and not partial then
       return ret
     end
