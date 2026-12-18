@@ -1958,6 +1958,8 @@ Waking to no picture had two causes. One was the GPU: nvidia-utils ships `nvidia
 
 The first real test then found a third failure: the machine woke through the KVM and hyprlock died under the lock, leaving Hyprland's "lockscreen app died" screen, which is only recoverable from a tty. The cause was a `pkill -USR2 hyprlock` in `after_sleep_cmd`: the hyprlock that `before_sleep_cmd` starts only gets to run after the wake, and a USR2 that reaches it before it installs its handler kills it. That line is gone. As a net for whatever kills it next, everything that locks goes through `hypr/.config/hypr/scripts/lock.sh`, which relaunches hyprlock until it exits from a real unlock, and `misc.allow_session_lock_restore` lets the relaunched one take over the orphaned lock. hyprlock's output goes to the journal under `hyprlock`.
 
+The move to a B550M AORUS ELITE added a failure of the opposite kind: `systemctl suspend` entered S3 and woke in the same second, with nothing touched. The board's AMD GPP root ports (GPP0 holds the NVMe, GPP8 the GPU) raise a wake as it goes down, a known Gigabyte firmware bug. `install.sh` writes `/etc/udev/rules.d/90-pci-gpp-wakeup.rules`, which disables wakeup on those ports by PCI ID. Nothing legitimate wakes the machine through them, and USB wake lives on its own controllers, so the keyboard and the KVM still bring it back. `cat /proc/acpi/wakeup` shows the result: GPP0 and GPP8 `disabled`, XHC0 and PTXH `enabled`.
+
 The lid is separate and still `lid.sh`'s call: with no external monitor it locks, then suspends on battery and stays up on the adapter.
 
 ### Leftovers worth removing

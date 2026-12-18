@@ -576,8 +576,23 @@ sudo tee /etc/udev/rules.d/90-usb-wakeup.rules >/dev/null <<'WAKEUP'
 ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{bDeviceClass}=="09", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
 ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTR{bInterfaceClass}=="03", RUN+="/bin/sh -c 'echo enabled > /sys%p/../power/wakeup'"
 WAKEUP
+
+# Not waking straight back up. On the B550M AORUS ELITE, `systemctl suspend`
+# entered S3 and came out of it in the same second: the AMD GPP root ports
+# (1022:1483, Matisse/Vermeer; GPP0 holds the NVMe, GPP8 the GPU) raise a
+# wake as the board goes down, a known Gigabyte firmware bug. Disabling GPP0
+# alone was what the test needed, but both are disarmed because no NVMe or GPU
+# is ever a legitimate reason to wake. USB wake is on its own controllers
+# (XHC0, PTXH) and stays armed above. Matching on the bridge ID rather than a
+# board name makes it a no-op on any machine without these ports.
+echo "==> Disarming wakeup on AMD GPP root ports"
+sudo tee /etc/udev/rules.d/90-pci-gpp-wakeup.rules >/dev/null <<'GPP'
+# Managed by dotfiles/install.sh -- see the "Idle suspend" section of README.md
+ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x1022", ATTR{device}=="0x1483", TEST=="power/wakeup", ATTR{power/wakeup}="disabled"
+GPP
 sudo udevadm control --reload-rules
 sudo udevadm trigger --subsystem-match=usb --action=add
+sudo udevadm trigger --subsystem-match=pci --attr-match=vendor=0x1022 --attr-match=device=0x1483 --action=add
 
 ############################################################
 # DISPLAY MANAGER (SDDM)                                   #
