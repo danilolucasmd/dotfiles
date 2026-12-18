@@ -530,17 +530,20 @@ amber but never to red, because a pegged processor is a compile rather than a
 fault. Clicking it (or `super+P`) opens a panel with a meter each for
 processor, graphics, memory and the root filesystem's disk, and under each the
 readings a meter cannot carry — clock, temperature, load average, power draw,
-VRAM, PCIe link, cache and swap, and the drive's read and write rates. The CPU
-meter has a strip of one bar per core beneath it, which is the only thing on the
-panel that catches a single-threaded job pinning one core of six: that reads as
-17% on the aggregate and as one full column on the strip.
+VRAM, PCIe link, the memory sticks (generation, speed, layout, maker and
+rank, in amber if the board runs them below their rating), cache, swap and the
+traffic through it, the kernel's memory stall figure, and the drive's read and
+write rates. The CPU meter has a strip of one bar per core beneath it, which is
+the only thing on the panel that catches a single-threaded job pinning one core
+of six: that reads as 17% on the aggregate and as one full column on the strip.
 
 There is deliberately no process list — what is running is a question btop
 already answers, and this panel is for the one a glance can answer. It is not
 btop's replacement so much as the reason to open btop less often.
 
 `system-stats.sh` is what gathers it: `/proc/stat`, `/proc/meminfo`,
-`/proc/diskstats`, `/proc/loadavg`, the hwmon sensors and one `nvidia-smi`, in
+`/proc/diskstats`, `/proc/loadavg`, the hwmon sensors, the SMBIOS memory
+table udev exports unprivileged, and one `nvidia-smi`, in
 about 70ms. No `lm_sensors` dependency — the temperatures are read straight out
 of `/sys/class/hwmon`, found by the name each driver registers rather than by a
 `hwmonN` path, since that numbering is not stable across boots. The counters in

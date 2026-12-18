@@ -48,6 +48,11 @@ Singleton {
 	readonly property int diskHot: 97
 	readonly property int memWarm: 85
 	readonly property int memHot: 95
+	// Memory stall, the share of the last ten seconds something was waiting
+	// on memory. Any sustained figure means reclaim or swap is in the way of
+	// real work, so the bands sit far lower than a usage percentage would.
+	readonly property int memStallWarm: 5
+	readonly property int memStallHot: 20
 	// The panel's own bands, for the figures that are about how much is left
 	// rather than whether anything is wrong: processor and GPU usage, per core
 	// too, video memory, and the NVMe's temperature. They live here and not in
@@ -75,6 +80,10 @@ Singleton {
 	// from throughput: a drive can be pinned at 100% busy serving a trickle of
 	// small random reads.
 	property real diskBusy: 0
+	// Bytes a second moving into and out of swap. Zero on any machine that is
+	// not short of memory, however full swap happens to be.
+	property real swapInRate: 0
+	property real swapOutRate: 0
 
 	// ------------------------------------------------------------------
 	// Straight readings
@@ -120,7 +129,7 @@ Singleton {
 
 	readonly property int cpuPressure: Math.max(level(cpu.temp ?? 0, cpuTempWarm, cpuTempHot), level(cpuUsage, usageWarm, usageHot))
 	readonly property int gpuPressure: gpuPresent ? Math.max(level(gpu.temp ?? 0, gpuTempWarm, gpuTempHot), level(gpu.util ?? 0, usageWarm, usageHot), level(gpuMemPercent, vramWarm, vramHot)) : 0
-	readonly property int memPressure: level(memPercent, memWarm, memHot)
+	readonly property int memPressure: Math.max(level(memPercent, memWarm, memHot), level(mem.stall ?? 0, memStallWarm, memStallHot))
 	readonly property int diskPressure: Math.max(level(diskPercent, diskWarm, diskHot), level(disk.temp ?? 0, diskTempWarm, diskTempHot))
 
 	function level(value: real, warm: real, hot: real): int {
@@ -230,6 +239,13 @@ Singleton {
 			for (let i = 0; i < n; i++)
 				per.push(busy(prev.cpu.cores[i], d.cpu.cores[i]));
 			coreUsage = per;
+
+			const si = prev.mem?.swapIo;
+			const so = d.mem?.swapIo;
+			if (si && so && so.in >= si.in && so.out >= si.out) {
+				swapInRate = (so.in - si.in) / dt;
+				swapOutRate = (so.out - si.out) / dt;
+			}
 
 			const a = prev.disk?.counters;
 			const b = d.disk?.counters;

@@ -292,21 +292,80 @@ Panel {
 		value: PerformanceState.memPercent
 		accent: root.ramp(PerformanceState.memPercent, PerformanceState.memWarm, PerformanceState.memHot)
 
+		// The sticks, which never change: two lines like the GPU, so the live
+		// figures below keep a line of their own instead of eliding behind a
+		// part number.
 		BarText {
 			Layout.fillWidth: true
 
 			text: {
-				const s = PerformanceState;
-				const parts = [`cache ${s.formatBytes(s.mem.cached ?? 0, 1)}`];
-				if (s.mem.swapTotal > 0)
-					parts.push(`swap ${s.formatBytes(s.swapUsed, 1)} / ${s.formatBytes(s.mem.swapTotal, 1)}`);
+				const m = PerformanceState.mem;
+				const parts = [];
+				// "DDR4-3000", the JEDEC spelling fastfetch also prints. The
+				// number is MT/s, not MHz: DDR moves two transfers a clock, so
+				// this kit's clock is 1500 MHz.
+				if (m.speed > 0) {
+					let speed = m.type ? `${m.type}-${m.speed}` : `${m.speed} MT/s`;
+					if (m.rated > m.speed)
+						speed += ` (rated ${m.rated})`;
+					parts.push(speed);
+				}
+				if (m.sticks > 0)
+					parts.push(m.stickSize > 0 ? `${m.sticks} × ${PerformanceState.formatBytes(m.stickSize, 0)}` : `${m.sticks} sticks`);
+				// "A-DATA Technology" is what SMBIOS says; the first word is
+				// what is printed on the heat spreader.
+				if (m.maker)
+					parts.push(m.maker.replace(/,? (Technology|Corporation|Corp\.?|Inc\.?|Co\.?,? Ltd\.?|Ltd\.?)$/i, ""));
+				if (m.rank === 1)
+					parts.push("single rank");
+				else if (m.rank === 2)
+					parts.push("dual rank");
+				else if (m.rank > 2)
+					parts.push(`${m.rank} rank`);
 				return parts.join(" · ");
 			}
-			// Swap that has started filling is the moment memory pressure
-			// stops being theoretical, and it is the one thing on this line
-			// worth raising a voice about.
-			color: PerformanceState.swapUsed > 0 ? Theme.yellow : Theme.dim
+			// Running below the sticks' rating is XMP or EXPO left off in the
+			// firmware: memory paid for and not used, and the one hardware
+			// fact on this line that is worth a colour.
+			color: PerformanceState.mem.rated > PerformanceState.mem.speed ? Theme.yellow : Theme.dim
 			elide: Text.ElideRight
+			visible: text !== ""
+		}
+
+		RowLayout {
+			Layout.fillWidth: true
+			spacing: 8
+
+			BarText {
+				Layout.fillWidth: true
+
+				text: {
+					const s = PerformanceState;
+					const parts = [`cache ${s.formatBytes(s.mem.cached ?? 0, 1)}`];
+					if (s.mem.swapTotal > 0) {
+						let swap = `swap ${s.formatBytes(s.swapUsed, 1)} / ${s.formatBytes(s.mem.swapTotal, 1)}`;
+						// Only while pages are actually moving: a full swap
+						// that nothing is reading back is free, and a pair of
+						// zero rates would crowd the line for nothing.
+						if (s.swapInRate > 0 || s.swapOutRate > 0)
+							swap += ` ↓${s.formatRate(s.swapInRate)} ↑${s.formatRate(s.swapOutRate)}`;
+						parts.push(swap);
+					}
+					return parts.join(" · ");
+				}
+				// Swap moving is the moment memory pressure stops being
+				// theoretical; swap merely occupied is still worth a mention.
+				color: PerformanceState.swapInRate > 0 || PerformanceState.swapOutRate > 0 ? Theme.red : PerformanceState.swapUsed > 0 ? Theme.yellow : Theme.dim
+				elide: Text.ElideRight
+			}
+
+			// Right-aligned like the temperatures, and coloured on the same
+			// terms: ordinary text while nothing is waiting on memory.
+			BarText {
+				visible: PerformanceState.mem.stall !== undefined && PerformanceState.mem.stall !== null
+				text: `stall ${(PerformanceState.mem.stall ?? 0).toFixed(1)}%`
+				color: root.tempColor(PerformanceState.mem.stall ?? 0, PerformanceState.memStallWarm, PerformanceState.memStallHot)
+			}
 		}
 	}
 
