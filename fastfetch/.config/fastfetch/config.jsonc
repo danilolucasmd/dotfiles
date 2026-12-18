@@ -11,7 +11,7 @@
   //
   // Replacing one module means listing them all: in this config the array *is*
   // the structure. This is `fastfetch --print-structure` for 2.67.1 with
-  // "terminal" swapped out and "Age" added, so a later fastfetch that adds a
+  // "terminal" swapped out and "Age" and "RAM" added, so a later fastfetch that adds a
   // module to its defaults will not show it here until it is added below.
   //
   // "terminalfont" stays in the list but prints nothing, and did so before
@@ -64,6 +64,19 @@
       "format": "{name} [{type}]{?dedicated-total}, {dedicated-used} / {dedicated-total} VRAM ({dedicated-percentage-num}){?}"
     },
     "memory",
+    // The built-in "physicalmemory" module prints one line per stick, which
+    // on a board with four identical DIMMs is four copies of the same line.
+    // The same SMBIOS data is already exported unprivileged by systemd's
+    // 70-memory.rules as MEMORY_DEVICE_<n>_* udev properties on the dmi
+    // device (the raw DMI table is root-only), so this reads those and groups
+    // identical sticks: "DDR4-3000 DIMM, 4 x 8 GiB". The speed is the
+    // configured one, what the board actually runs, not the stick's rating.
+    // Empty slots report no size and are skipped; no udev data prints nothing.
+    {
+      "type": "command",
+      "key": "RAM",
+      "text": "udevadm info -q property -p /sys/devices/virtual/dmi/id 2>/dev/null | awk -F= '/^MEMORY_DEVICE_[0-9]+_/ { split($1, k, \"_\"); f = substr($1, length(k[1] k[2] k[3]) + 4); v[k[3], f] = $2; n[k[3]] = 1 } END { for (i in n) { s = v[i, \"SIZE\"]; if (s + 0 <= 0) continue; t = v[i, \"TYPE\"] \"-\" v[i, \"CONFIGURED_SPEED_MTS\"] \" \" v[i, \"FORM_FACTOR\"]; c[t, s]++; g[t, s] = t; z[t, s] = s } for (j in c) printf \"%s%s, %d x %d GiB\", (o++ ? \"; \" : \"\"), g[j], c[j], z[j] / 1073741824 }'"
+    },
     "swap",
     "disk",
     "localip",
