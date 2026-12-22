@@ -372,8 +372,16 @@ the package list.
 
 The centre group is the weather and the clock, with four more things anchored
 to its edges rather than laid out in it: the reminder alarm clock and then the
-night light glyph on the left, the keep-awake mug, the recording dot and the
-red muted-mic glyph on the right. The mic glyph shows only while every input is
+night light glyph on the left, the keep-awake mug, the recording dot, the
+red muted-mic glyph and the audio recorder's wave on the right. The dot is the
+screen recorder and the three-bar wave the audio recorder (`super+U`, or "Audio
+recorder" in the launcher, which mixes what the computer plays with the
+microphone into a mono 64 kbps mp3 in `~/Music/Recordings`, for meetings bound
+for a transcriber; pressed again it stops and notifies with the path, like the
+screen recorder). Each has its own slot, so a centre hover reveals both while
+idle and clicking either starts it. The wave follows PipeWire's peak meters on
+the default output and input, and hovering it while live opens a card with the
+last six seconds as a waveform, the elapsed time and a stop button. The mic glyph shows only while every input is
 muted, which is what the mute key does (it mutes all of them, since apps like
 Discord pick their own input), and clicking it unmutes. A fullscreen window
 hides the bar, so while one is up a red badge with the same glyph appears in
@@ -1047,7 +1055,7 @@ because notifications say more than their app name does:
   what lets it open at the size of the image it was given.
 
   This is keyed on the app name (`-a "Screenshot"`), so a **screen recording is
-  untouched**: its notification, and any other one naming a file that exists,
+  untouched**, and so is an audio recording: their notifications, and any other one naming a file that exists,
   opens yazi in a new terminal on the folder, with that file under the cursor
   (Enter plays it, `y` copies it to paste into a chat). There is nothing to
   annotate in an mp4.

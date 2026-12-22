@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Audio recorder
+Comment=Record computer audio and microphone to an mp3 in ~/Music/Recordings; run again to stop (Super+U)
+Icon=audio-input-microphone
+Keywords=quickshell;record;recorder;audio;sound;meeting;microphone;mp3;transcribe;
+Exec=qs ipc call audioRecorder toggle
+Terminal=false
+StartupNotify=false
+Categories=Utility;

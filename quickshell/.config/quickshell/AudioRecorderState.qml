@@ -1,0 +1,122 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Services.Pipewire
+import qs.components
+
+// The audio recorder as the shell sees it: whether audio-record.sh is running,
+// since when, and a rolling history of how loud what it is capturing is. A
+// singleton because every monitor's bar draws the wave, and one history fed
+// once keeps them in step instead of each sampling its own.
+//
+// The level comes from PipeWire's own peak meters on the default sink and
+// source, the same two @DEFAULT_MONITOR@ / @DEFAULT_SOURCE@ ffmpeg was started
+// on, rather than from ffmpeg: getting levels out of ffmpeg means a second
+// output in its filter graph and a file or pipe for the shell to tail, where
+// these are two properties to read. The one gap is a default device switched
+// mid-recording, where ffmpeg keeps the old one and the meter follows the new.
+Singleton {
+	id: root
+
+	readonly property bool running: status.data.audio ?? false
+	readonly property int startedAt: status.data.audioStart ?? 0
+	// The screen recorder shares the poll so the bar module needs no second one.
+	readonly property bool screenRecording: status.data.screen ?? false
+
+	// Seconds since the recording started, ticked by `clock` below.
+	property int elapsed: 0
+	readonly property string elapsedText: {
+		const h = Math.floor(elapsed / 3600);
+		const m = Math.floor(elapsed % 3600 / 60);
+		const s = elapsed % 60;
+		const mmss = `${String(m).padStart(h ? 2 : 1, "0")}:${String(s).padStart(2, "0")}`;
+		return h ? `${h}:${mmss}` : mmss;
+	}
+
+	// 0..1, newest last. 120 samples at 50ms is six seconds of graph in the
+	// hover card; the bar wave only reads the last few.
+	readonly property int historyLength: 120
+	property var history: new Array(historyLength).fill(0)
+	readonly property real level: history[historyLength - 1]
+
+	// Optimistic: the poll takes up to a second to see ffmpeg gone, and a stop
+	// button that stays up after being pressed reads as a press that missed.
+	property bool stopping: false
+	onRunningChanged: {
+		stopping = false;
+		history = new Array(historyLength).fill(0);
+	}
+
+	function toggle(): void {
+		if (running)
+			stopping = true;
+		Quickshell.execDetached([`${Paths.home}/.config/scripts/audio-record.sh`]);
+		// Pick up a fresh start without waiting out the poll.
+		pollSoon.restart();
+	}
+
+	JsonScript {
+		id: status
+
+		command: [`${Paths.scripts}/recording.sh`]
+		intervalMs: 1000
+	}
+
+	Timer {
+		id: pollSoon
+
+		interval: 300
+		onTriggered: status.refresh()
+	}
+
+	PwObjectTracker {
+		objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]
+	}
+
+	PwNodePeakMonitor {
+		id: sinkPeak
+
+		node: Pipewire.defaultAudioSink
+		enabled: root.running
+	}
+
+	PwNodePeakMonitor {
+		id: sourcePeak
+
+		node: Pipewire.defaultAudioSource
+		enabled: root.running
+	}
+
+	// PipeWire reports peaks cube-root scaled, the same curve as its volume
+	// sliders (a -37 dB mic hiss reads 0.23), so 60*log10 turns one back into
+	// dB. The -36..-4 dB window was set on this desk: the OBSBOT's room noise
+	// sits at -37 dB and must read as silence, and speech from either side of
+	// a call lands around -20 to -10, mid-height and up.
+	function toUnit(peak: real): real {
+		if (peak <= 0)
+			return 0;
+		return Math.max(0, Math.min(1, (60 * Math.log10(peak) + 36) / 32));
+	}
+
+	Timer {
+		interval: 50
+		running: root.running
+		repeat: true
+		onTriggered: {
+			const h = root.history.slice(1);
+			h.push(root.toUnit(Math.max(sinkPeak.peak, sourcePeak.peak)));
+			root.history = h;
+		}
+	}
+
+	Timer {
+		id: clock
+
+		interval: 1000
+		running: root.running
+		repeat: true
+		triggeredOnStart: true
+		onTriggered: root.elapsed = Math.max(0, Math.floor(Date.now() / 1000) - root.startedAt)
+	}
+}

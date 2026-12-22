@@ -17,6 +17,8 @@ Item {
 	// centred on the screen rather than under the icon that opened them, so
 	// without this there is nothing tying a card to the glyph it came from.
 	property bool highlighted: false
+	// For a module that hangs its own hover card in place of the tooltip.
+	readonly property alias hovered: hover.hovered
 
 	default property alias content: holder.data
 

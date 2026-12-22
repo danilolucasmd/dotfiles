@@ -320,4 +320,15 @@ ShellRoot {
 			KeepAwakeState.toggle();
 		}
 	}
+
+	// The audio recorder, for its launcher entry: a desktop file's Exec cannot
+	// expand $HOME to reach the script, and this way the bar's stop state
+	// updates at once too. super+U runs the script directly, so a recording
+	// can still be started and stopped with the shell down.
+	IpcHandler {
+		target: "audioRecorder"
+
+		function toggle(): void {
+			AudioRecorderState.toggle();
+		}	}
 }

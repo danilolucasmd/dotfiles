@@ -464,6 +464,12 @@ bind(mainMod .. " + SHIFT + T", "Copy text from screen region", sh(scripts .. "/
 bind(mainMod .. " + R", "Screen record region or window", sh(scripts .. "/screen-record.sh"))
 bind(mainMod .. " + SHIFT + R", "Screen record fullscreen", sh(scripts .. "/screen-record.sh --full"))
 
+-- Audio record: what the computer plays and the microphone, mixed into one mp3
+-- in ~/Music/Recordings, for meetings that are going to a transcriber. Pressed
+-- again it stops. U rather than a third modifier on R, where the screenshot
+-- binds have taught ctrl to mean "to the clipboard".
+bind(mainMod .. " + U", "Audio record system and microphone", sh(scripts .. "/audio-record.sh"))
+
 bind(mainMod .. " + SHIFT + P", "Color picker", sh("hyprpicker --autocopy --format=hex --lowercase-hex"))
 
 -- Audio controls. Two orthogonal modifiers on the volume keys, and Hyprland

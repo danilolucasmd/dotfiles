@@ -10,7 +10,8 @@ import qs.components
 //
 // Bar.qml hangs it off the recording dot, which is zero-width while nothing is
 // recording, so the glyph takes the dot's place beside the mug and only steps
-// outboard when both are up. Clicking runs the same script as the key, so the
+// outboard when both are up. The audio recorder's wave hangs off this one
+// in turn (AudioRecording.qml). Clicking runs the same script as the key, so the
 // unmute chime plays either way.
 //
 // Hovering the centre of the bar shows it while live as well, as a dimmed

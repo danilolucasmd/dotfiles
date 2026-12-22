@@ -229,14 +229,15 @@ resolve_stow_conflicts() {
 # DIRECTORY STRUCTURE                                      #
 ############################################################
 
-# Screenshots is where screenshot.sh writes and Videos is where
-# screen-record.sh does; Code is where the repos live and what the GTK dialog
+# Screenshots is where screenshot.sh writes, Videos is where
+# screen-record.sh does and Music/Recordings is where audio-record.sh does; Code is where the repos live and what the GTK dialog
 # sidebar points at.
 echo "==> Creating directories"
 mkdir -p \
   "$HOME/Downloads" \
   "$HOME/Pictures/Screenshots" \
   "$HOME/Videos" \
+  "$HOME/Music/Recordings" \
   "$HOME/Code"
 
 ############################################################

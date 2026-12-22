@@ -151,6 +151,16 @@ Variants {
 				afterIndicator: recording.active
 			}
 
+			// Outboard of the mic glyph rather than sharing the dot's slot, so
+			// both recorders show on a centre hover at once. Stepping out by
+			// the same 8px whenever anything inboard of it is up.
+			AudioRecording {
+				revealed: content.centreRevealed
+				anchors.left: micMuted.right
+				anchors.verticalCenter: parent.verticalCenter
+				afterIndicator: recording.active || micMuted.active
+			}
+
 			// The other side of the centre group gets the two indicators that
 			// belong to nothing in the clusters, anchored for the same reason:
 			// both appear and vanish mid-session, and the clock is the one
