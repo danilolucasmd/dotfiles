@@ -17,6 +17,9 @@ $shortcut.Arguments = "`"$script`""
 $shortcut.WorkingDirectory = Split-Path $script
 $shortcut.Save()
 
+# herdr reads its config from this repo too. Its state stays in %APPDATA%\herdr.
+[Environment]::SetEnvironmentVariable('HERDR_CONFIG_PATH', (Join-Path $PSScriptRoot 'herdr\config.toml'), 'User')
+
 Start-Process $link
 Write-Host 'Keymaps are running and will start at login.'
 Write-Host 'For super+L, run enable-super-l.ps1 once (asks for admin).'

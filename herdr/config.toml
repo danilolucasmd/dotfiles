@@ -1,0 +1,60 @@
+onboarding = false
+[theme]
+name = "one-dark"
+auto_switch = false
+
+[ui.toast]
+delivery = "system"
+
+[ui]
+# Accent used for highlights, borders and navigation UI — this is what colors
+# the focused pane's border (one-dark's default accent is blue).
+accent = "#dddddd"
+show_agent_labels_on_pane_borders = false
+
+agent_panel_sort = "spaces"
+status_indicators = "dots"
+[keys]
+# Alt+hjkl moves pane focus, alongside herdr's own prefix+hjkl. On arch the Alt
+# chords go through navigate.sh so they cross nvim splits too; there is no nvim
+# here, so they are plain binds.
+focus_pane_left = ["prefix+h", "alt+h"]
+focus_pane_down = ["prefix+j", "alt+j"]
+focus_pane_up = ["prefix+k", "alt+k"]
+focus_pane_right = ["prefix+l", "alt+l"]
+# In the prefix+w navigate surface, use j/k to move between workspaces (herdr's
+# default is the arrow keys). j/k default to pane up/down there, so move pane
+# up/down onto the freed arrow keys; h/l still move pane focus left/right.
+navigate_workspace_up = "k"
+navigate_workspace_down = "j"
+navigate_pane_up = "up"
+navigate_pane_down = "down"
+# Swap the focused pane with its neighbour on Alt+Shift+hjkl, the shifted twin
+# of the Alt+hjkl focus chords, alongside herdr's own prefix+shift+hjkl.
+swap_pane_left = ["prefix+shift+h", "alt+shift+h"]
+swap_pane_down = ["prefix+shift+j", "alt+shift+j"]
+swap_pane_up = ["prefix+shift+k", "alt+shift+k"]
+swap_pane_right = ["prefix+shift+l", "alt+shift+l"]
+# Switch to tab 1-9 with Alt+<n> (direct chords), alongside the default prefix+<n>.
+# herdr requires the full 1..9 range for indexed actions, so alt+6-9 just do
+# nothing until those tabs exist.
+switch_tab = ["prefix+1..9", "alt+1..9"]
+# Zoom the focused pane to fill the tab with Alt+f (direct chord), alongside the
+# default prefix+z; press again to restore. This takes Alt+f from the shell,
+# where PSReadLine can use it for forward-word.
+zoom = ["prefix+z", "alt+f"]
+# Workspace picker on prefix+s (was prefix+w); settings moved to prefix+.
+# (was prefix+s). prefix+w is left unbound.
+workspace_picker = "prefix+s"
+settings = "prefix+period"
+open_worktree = "prefix+shift+o"
+
+# Resize the focused pane's split with Alt+, and Alt+. for left / right, and with
+# Alt+Shift+, / Alt+Shift+. for up / down. The shifted pair has to be spelled
+# alt+< / alt+>: herdr drops shift from "alt+shift+comma" and reads it as
+# alt+comma. Arch runs `herdr pane resize` for these; the built-in actions do
+# not start a cmd.exe on every press.
+resize_pane_left = "alt+comma"
+resize_pane_right = "alt+period"
+resize_pane_up = "alt+<"
+resize_pane_down = "alt+>"

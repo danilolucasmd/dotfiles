@@ -1,6 +1,7 @@
 # dotfiles (windows)
 
-The keymaps and tiling from the `arch` branch, on Windows 11 with AutoHotkey v2.
+The keymaps, tiling and herdr config from the `arch` branch, on Windows 11 with
+AutoHotkey v2.
 
 ## Install
 
@@ -81,12 +82,36 @@ Dialogs, fixed-size windows, always-on-top windows and programs running as admin
 float. To always float a program, add it to `FloatingApps` at the top of
 `autohotkey/lib/tiling.ahk`, where the gap size is too.
 
+## herdr
+
+`herdr/config.toml` is the `arch` config for [herdr](https://herdr.dev).
+`install.ps1` points `HERDR_CONFIG_PATH` at it, so herdr reads it straight from
+this folder; its sessions and logs stay in `%APPDATA%\herdr`. After an edit, run
+`herdr config check`, then `herdr server reload-config`.
+
+| Key | Action |
+| --- | --- |
+| `alt+HJKL` | Focus pane in that direction |
+| `alt+shift+HJKL` | Swap with the pane in that direction |
+| `alt+1..9` | Switch to tab |
+| `alt+F` | Zoom the pane |
+| `alt+,` / `alt+.` | Resize the split left / right, up / down with shift |
+| `ctrl+B` then `S` | Workspace picker |
+| `ctrl+B` then `.` | Settings |
+| `ctrl+B` then `shift+O` | Open worktree |
+
+The herdr desktop app does not read this file. Its keys are in
+`~/.config/herdr-app/keys.json`.
+
 ## Not ported
 - Panels with no Windows counterpart: agent usage, reminders, calendar, weather,
   battery, now playing, bar extras.
 - MangoHud, the lid switch and the brightness keys.
 - The kanata layer. It is only for the ThinkPad's own keyboard; the Lily58 does
   the same in its firmware.
+- herdr: crossing nvim splits with `alt+HJKL`, as there is no nvim here, and the
+  `herdr-clone-layout` and `herdr-terminal` plugins (so no ``ctrl+` ``), which are
+  `sh` scripts that only declare Linux and macOS.
 
 ## Limits
 
