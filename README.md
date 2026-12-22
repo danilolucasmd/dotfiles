@@ -103,6 +103,13 @@ this folder; its sessions and logs stay in `%APPDATA%\herdr`. After an edit, run
 The herdr desktop app does not read this file. Its keys are in
 `~/.config/herdr-app/keys.json`.
 
+## Taskbar
+
+`install.ps1` makes the taskbar small, puts it on the top edge, aligns it left
+and hides the task view button, then restarts Explorer if any of that changed.
+Moving it needs a Windows 11 build that has the setting. Hide the widgets button
+by hand in Settings: Windows blocks scripts from changing it.
+
 ## Not ported
 - Panels with no Windows counterpart: agent usage, reminders, calendar, weather,
   battery, now playing, bar extras.

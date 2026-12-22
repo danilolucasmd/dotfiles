@@ -20,6 +20,26 @@ $shortcut.Save()
 # herdr reads its config from this repo too. Its state stays in %APPDATA%\herdr.
 [Environment]::SetEnvironmentVariable('HERDR_CONFIG_PATH', (Join-Path $PSScriptRoot 'herdr\config.toml'), 'User')
 
+# Taskbar: small, on the top edge, aligned left, no task view button.
+$explorer = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer'
+$taskbar = @{ TaskbarLocation = 1; TaskbarSize = 1; TaskbarAl = 0; ShowTaskViewButton = 0 }
+$changed = $false
+foreach ($name in $taskbar.Keys) {
+    if ((Get-ItemProperty "$explorer\Advanced").$name -ne $taskbar[$name]) {
+        Set-ItemProperty "$explorer\Advanced" $name $taskbar[$name] -Type DWord
+        $changed = $true
+    }
+}
+# Explorer keeps the edge here too, in byte 12: 1 is top, 3 is bottom.
+$rects = (Get-ItemProperty "$explorer\StuckRects3" -ErrorAction SilentlyContinue).Settings
+if ($rects -and $rects[12] -ne 1) {
+    $rects[12] = 1
+    Set-ItemProperty "$explorer\StuckRects3" Settings $rects -Type Binary
+    $changed = $true
+}
+# Windows starts Explorer again by itself.
+if ($changed) { Stop-Process -Name explorer -Force }
+
 Start-Process $link
 Write-Host 'Keymaps are running and will start at login.'
 Write-Host 'For super+L, run enable-super-l.ps1 once (asks for admin).'
