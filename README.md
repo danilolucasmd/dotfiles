@@ -381,7 +381,11 @@ for a transcriber; pressed again it stops and notifies with the path, like the
 screen recorder). Each has its own slot, so a centre hover reveals both while
 idle and clicking either starts it. The wave follows PipeWire's peak meters on
 the default output and input, and hovering it while live opens a card with the
-last six seconds as a waveform, the elapsed time and a stop button. The mic glyph shows only while every input is
+last six seconds as a waveform, the elapsed time and a stop button. When an app
+starts capturing the microphone and keeps it for three seconds, which is what
+joining a call looks like, a "Call detected" notification offers to record it and stays up until answered;
+it asks once per call and never while a recording is already running. It goes by
+app, not window title, so any Brave tab that takes the mic counts as a call. The mic glyph shows only while every input is
 muted, which is what the mute key does (it mutes all of them, since apps like
 Discord pick their own input), and clicking it unmutes. A fullscreen window
 hides the bar, so while one is up a red badge with the same glyph appears in

@@ -56,6 +56,54 @@ Singleton {
 		pollSoon.restart();
 	}
 
+	// Call detection. Joining a call is an app opening a capture stream on the
+	// microphone, so any such stream counts, by app rather than by window:
+	// Brave is one "Brave" for every tab, so a site that merely asks for the
+	// mic prompts too, which is the accepted price of not matching titles.
+	// Left out are the streams that are not someone listening to the mic:
+	// this recorder's own ffmpeg, the peak meters above (stream.monitor), any
+	// capture of an output (stream.capture.sink), and the Bluetooth stack's
+	// internal plumbing, which has a media.class of its own.
+	//
+	// A node's properties stay empty until it is tracked, so every recording
+	// stream is bound below and the filter re-runs as their properties land.
+	readonly property var inStreams: Pipewire.nodes.values.filter(n => n.isStream && !n.isSink)
+	readonly property var callStreams: inStreams.filter(n => {
+		const p = n.properties ?? {};
+		return p["media.class"] === "Stream/Input/Audio" && p["application.process.binary"] !== "ffmpeg" && p["stream.monitor"] !== "true" && p["stream.capture.sink"] !== "true";
+	})
+	readonly property bool inCall: callStreams.length > 0
+
+	// One question per call: it is asked once the capture has held for a few
+	// seconds (a permission check or a mic test opens and drops one at once),
+	// and not again until every capture has closed, so declining is final for
+	// that call and stopping a recording mid-call does not bring it back.
+	PwObjectTracker {
+		objects: root.inStreams
+	}
+
+	property bool asked: false
+	onInCallChanged: {
+		if (inCall)
+			callSettle.restart();
+		else
+			asked = false;
+	}
+
+	Timer {
+		id: callSettle
+
+		interval: 3000
+		onTriggered: {
+			if (!root.inCall || root.asked || root.running)
+				return;
+			root.asked = true;
+			const p = root.callStreams[0].properties ?? {};
+			const app = p["application.name"] || p["node.name"] || "An app";
+			Quickshell.execDetached([`${Paths.home}/.config/scripts/audio-record.sh`, "--ask", app]);
+		}
+	}
+
 	JsonScript {
 		id: status
 

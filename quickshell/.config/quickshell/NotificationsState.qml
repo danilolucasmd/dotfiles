@@ -95,7 +95,12 @@ Singleton {
 		// normal urgency -- the alternative was sending it as critical, which
 		// would have got the same stickiness by claiming an emergency and
 		// painted it in the colour kept for one. See scripts/reminder-notify.sh.
-		if ((notif.hints?.category ?? "") === "reminder")
+		//
+		// The audio recorder's "Call detected" prompt is sticky for the same
+		// reason: it is a question with a Record button, and one that leaves
+		// on its own while you are busy joining the call goes unanswered.
+		const category = notif.hints?.category ?? "";
+		if (category === "reminder" || category === "recording-prompt")
 			return 0;
 		return isFleeting(notif) ? 2000 : 5000;
 	}

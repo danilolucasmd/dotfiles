@@ -6,10 +6,25 @@
 #
 # The running ffmpeg is found through a pidfile rather than pgrep: "ffmpeg" is
 # far too common a process name to mean this recorder, and the bar's
-# recording.sh reads the same file to show the mic glyph.
+# recording.sh reads the same file to tell the bar a recording is live.
 pidfile="${XDG_RUNTIME_DIR:-/tmp}/audio-record.pid"
+recording() { [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; }
 
-if [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+# --ask "<app>": the shell saw an app start capturing the microphone, which is
+# what joining a call looks like (AudioRecorderState.qml), and offers to record
+# it. -w holds the notification's action open until it is answered, and the
+# category is what NotificationsState.qml keys on to keep the popup up until
+# then instead of letting it time out like an ordinary one.
+# Checked again after the answer rather than toggling blind: super+U may have
+# started a recording while the question sat there, and a toggle would stop it.
+if [ "$1" = "--ask" ]; then
+	answer=$(notify-send -w -c recording-prompt -a "Audio Recorder" -A record="Record" \
+		"Call detected" "${2:-An app} is using the microphone. Record it?")
+	[ "$answer" = record ] && ! recording && exec "$0"
+	exit 0
+fi
+
+if recording; then
 	# SIGINT, not TERM: ffmpeg treats it as "finish up", flushing the encoder
 	# and writing the last frames, so the tail of the meeting is not lost.
 	kill -INT "$(cat "$pidfile")"
