@@ -17,7 +17,11 @@ $shortcut.Arguments = "`"$script`""
 $shortcut.WorkingDirectory = Split-Path $script
 $shortcut.Save()
 
-# herdr reads its config from this repo too. Its state stays in %APPDATA%\herdr.
+# herdr, from its own installer. It reads its config from this repo; its state stays in %APPDATA%\herdr.
+if (-not (Get-Command herdr -ErrorAction SilentlyContinue) -and -not (Test-Path "$HOME\.herdr\packages\standalone\releases\*\herdr.exe")) {
+    powershell -NoProfile -ExecutionPolicy Bypass -Command 'irm https://herdr.dev/install.ps1 | iex'
+    if ($LASTEXITCODE) { throw 'The herdr installer failed.' }
+}
 [Environment]::SetEnvironmentVariable('HERDR_CONFIG_PATH', (Join-Path $PSScriptRoot 'herdr\config.toml'), 'User')
 
 # nvim: the tools its config runs, Neovim itself, and the config folder.
@@ -105,7 +109,7 @@ if (-not (Test-Path "$fonts\JetBrainsMonoNerdFont-Regular.ttf")) {
     Remove-Item $archive, $unpacked -Recurse
 }
 
-# Windows Terminal: focus mode (no tabs, no title bar) and the font.
+# Windows Terminal: focus mode (no tabs, no title bar), font and background.
 $terminal = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
 if (Test-Path $terminal) {
     $old = [IO.File]::ReadAllText($terminal)
@@ -114,10 +118,15 @@ if (Test-Path $terminal) {
     } else {
         $new = ([regex]'\{').Replace($old, "{`n    `"launchMode`": `"focus`",", 1)
     }
-    if ($new -notmatch '"font"\s*:') {
-        $font = '"font": { "face": "JetBrainsMono Nerd Font", "size": 9 }'
-        $new = $new -replace '("defaults"\s*:\s*\{)\s*\}', "`$1 $font }"
-        if ($new -notmatch '"font"\s*:') { $new = $new -replace '("defaults"\s*:\s*\{)', "`$1 $font," }
+    $defaults = [ordered]@{ font = '{ "face": "JetBrainsMono Nerd Font", "size": 9 }'; background = '"#2C292F"' }
+    foreach ($key in $defaults.Keys) {
+        if ($new -match "`"defaults`"\s*:\s*\{(?:[^{}]|\{[^{}]*\})*`"$key`"\s*:") { continue }
+        $entry = "`"$key`": $($defaults[$key])"
+        if ($new -match '"defaults"\s*:\s*\{\s*\}') {
+            $new = $new -replace '("defaults"\s*:\s*\{)\s*\}', "`$1 $entry }"
+        } else {
+            $new = $new -replace '("defaults"\s*:\s*\{)', "`$1 $entry,"
+        }
     }
     if ($new -ne $old) { [IO.File]::WriteAllText($terminal, $new) }
 } else {

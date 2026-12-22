@@ -85,7 +85,8 @@ float. To always float a program, add it to `FloatingApps` at the top of
 ## herdr
 
 `herdr/config.toml` is the `arch` config for [herdr](https://herdr.dev).
-`install.ps1` points `HERDR_CONFIG_PATH` at it, so herdr reads it straight from
+`install.ps1` installs herdr if it is missing (the desktop app is separate) and
+points `HERDR_CONFIG_PATH` at the config, so herdr reads it straight from
 this folder; its sessions and logs stay in `%APPDATA%\herdr`. After an edit, run
 `herdr config check`, then `herdr server reload-config`.
 
@@ -123,8 +124,9 @@ by hand in Settings: Windows blocks scripts from changing it.
 
 ## Windows Terminal
 
-`install.ps1` installs JetBrainsMono Nerd Font for the current user and sets it, at
-size 9, unless a font is already set in `settings.json`.
+`install.ps1` installs JetBrainsMono Nerd Font for the current user and sets it at
+size 9, with the `#2C292F` background from the `arch` ghostty config. A font or
+background already in the defaults of `settings.json` is kept.
 
 It also sets `launchMode` to `focus`, so windows open with no tabs and no
 title bar. "Toggle focus mode" in the command palette (`ctrl+shift+P`) brings
