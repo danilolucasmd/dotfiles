@@ -464,9 +464,9 @@ bind(mainMod .. " + SHIFT + T", "Copy text from screen region", sh(scripts .. "/
 bind(mainMod .. " + R", "Screen record region or window", sh(scripts .. "/screen-record.sh"))
 bind(mainMod .. " + SHIFT + R", "Screen record fullscreen", sh(scripts .. "/screen-record.sh --full"))
 
--- Audio recorder panel: what the computer plays and the microphone, mixed into
--- one mp3 in ~/Music/Recordings, for meetings that are going to a transcriber.
--- Enter in the panel starts and stops it. U rather than a third modifier on R,
+-- Audio recorder panel: the microphone and what the computer plays, one per
+-- stereo channel of an mp3 in ~/Music/Recordings, for meetings that are going
+-- to a transcriber. Enter in the panel starts and stops it. U rather than a third modifier on R,
 -- where the screenshot binds have taught ctrl to mean "to the clipboard".
 bind(mainMod .. " + U", "Audio recorder panel", qs("audioRecorder toggle"))
 

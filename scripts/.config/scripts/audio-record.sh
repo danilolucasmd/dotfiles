@@ -1,8 +1,8 @@
 #!/bin/env bash
 
-# Records what the computer plays and what the microphone hears, mixed into one
-# mp3: a meeting, both sides of it, ready to hand to a transcriber. Pressing the
-# bind again stops it, the same toggle screen-record.sh is.
+# Records what the computer plays and what the microphone hears into one stereo
+# mp3, one on each channel: a meeting, both sides of it, ready to hand to a
+# transcriber. Run again it stops, the same toggle screen-record.sh is.
 #
 # The running ffmpeg is found through a pidfile rather than pgrep: "ffmpeg" is
 # far too common a process name to mean this recorder, and the bar's
@@ -40,16 +40,20 @@ mkdir -p "$dir"
 
 # @DEFAULT_MONITOR@ is whatever the default output is playing and
 # @DEFAULT_SOURCE@ the default input, both resolved once at start: switching
-# outputs mid-recording keeps capturing the old one. normalize=0 because amix
-# otherwise halves each input so their sum cannot clip, which leaves a voice
-# call too quiet to transcribe well; speech from two sides rarely peaks at once.
-# Mono 64k is plenty for speech and keeps an hour near 28 MB, under the 25 MB
-# upload cap some transcription APIs have for meetings up to about 50 minutes.
+# outputs mid-recording keeps capturing the old one.
+#
+# Not mixed: the microphone goes on the left channel and the computer on the
+# right, so a transcript can be made per channel and label every line as me or
+# them, which a mixed track can only guess at. It relies on headphones; on
+# speakers the mic hears the call too and their words land on both sides.
+# Each side is folded to mono first (the OBSBOT's mic is stereo). Joint stereo
+# is off because its mid/side coding would leak each side into the other, and
+# 128k is the 64k per channel that is plenty for speech, about 56 MB an hour.
 ffmpeg -nostdin -hide_banner -loglevel error \
 	-f pulse -i @DEFAULT_MONITOR@ \
 	-f pulse -i @DEFAULT_SOURCE@ \
-	-filter_complex "amix=inputs=2:duration=longest:normalize=0" \
-	-ac 1 -c:a libmp3lame -b:a 64k \
+	-filter_complex "[1:a]aformat=channel_layouts=mono[mic];[0:a]aformat=channel_layouts=mono[sys];[mic][sys]join=inputs=2:channel_layout=stereo[out]" \
+	-map "[out]" -c:a libmp3lame -b:a 128k -joint_stereo 0 \
 	"$file" &
 echo $! >"$pidfile"
 wait $!
