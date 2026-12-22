@@ -110,6 +110,12 @@ and hides the task view button, then restarts Explorer if any of that changed.
 Moving it needs a Windows 11 build that has the setting. Hide the widgets button
 by hand in Settings: Windows blocks scripts from changing it.
 
+## Windows Terminal
+
+`install.ps1` sets `launchMode` to `focus`, so windows open with no tabs and no
+title bar. "Toggle focus mode" in the command palette (`ctrl+shift+P`) brings
+them back for one window.
+
 ## Not ported
 - Panels with no Windows counterpart: agent usage, reminders, calendar, weather,
   battery, now playing, bar extras.

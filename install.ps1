@@ -40,6 +40,20 @@ if ($rects -and $rects[12] -ne 1) {
 # Windows starts Explorer again by itself.
 if ($changed) { Stop-Process -Name explorer -Force }
 
+# Windows Terminal opens in focus mode: no tabs, no title bar.
+$terminal = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
+if (Test-Path $terminal) {
+    $old = [IO.File]::ReadAllText($terminal)
+    if ($old -match '"launchMode"\s*:') {
+        $new = $old -replace '("launchMode"\s*:\s*)"[^"]*"', '$1"focus"'
+    } else {
+        $new = ([regex]'\{').Replace($old, "{`n    `"launchMode`": `"focus`",", 1)
+    }
+    if ($new -ne $old) { [IO.File]::WriteAllText($terminal, $new) }
+} else {
+    Write-Host 'Open Windows Terminal once, then run this again to set its focus mode.'
+}
+
 Start-Process $link
 Write-Host 'Keymaps are running and will start at login.'
 Write-Host 'For super+L, run enable-super-l.ps1 once (asks for admin).'
