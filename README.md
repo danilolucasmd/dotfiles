@@ -111,8 +111,8 @@ a C compiler for the tree-sitter parsers, all without admin. Neovim comes from i
 release zip, since the winget package needs admin: to update it, change the version
 and hash in `install.ps1` and delete `%LOCALAPPDATA%\Programs\nvim-win64`.
 
-The icons need a Nerd Font, which is not installed here yet. Smart App Control
-blocks `stylua.exe`, so Lua files are not formatted on save while it is on.
+Smart App Control blocks `stylua.exe`, so Lua files are not formatted on save while
+it is on.
 
 ## Taskbar
 
@@ -123,7 +123,10 @@ by hand in Settings: Windows blocks scripts from changing it.
 
 ## Windows Terminal
 
-`install.ps1` sets `launchMode` to `focus`, so windows open with no tabs and no
+`install.ps1` installs JetBrainsMono Nerd Font for the current user and sets it, at
+size 9, unless a font is already set in `settings.json`.
+
+It also sets `launchMode` to `focus`, so windows open with no tabs and no
 title bar. "Toggle focus mode" in the command palette (`ctrl+shift+P`) brings
 them back for one window.
 

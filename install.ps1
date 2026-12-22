@@ -80,7 +80,32 @@ if ($rects -and $rects[12] -ne 1) {
 # Windows starts Explorer again by itself.
 if ($changed) { Stop-Process -Name explorer -Force }
 
-# Windows Terminal opens in focus mode: no tabs, no title bar.
+# JetBrainsMono Nerd Font, for this user only. Its winget package needs admin.
+$fontVersion = 'v3.5.1'
+$fontHash = '04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf'
+$fonts = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
+if (-not (Test-Path "$fonts\JetBrainsMonoNerdFont-Regular.ttf")) {
+    $archive = "$env:TEMP\JetBrainsMono.tar.xz"
+    $unpacked = "$env:TEMP\JetBrainsMonoNerdFont"
+    [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+    $ProgressPreference = 'SilentlyContinue'
+    Invoke-WebRequest "https://github.com/ryanoasis/nerd-fonts/releases/download/$fontVersion/JetBrainsMono.tar.xz" -OutFile $archive -UseBasicParsing
+    if ((Get-FileHash $archive).Hash -ne $fontHash) { throw 'The font download does not match its hash.' }
+    [void](New-Item -ItemType Directory -Force $unpacked, $fonts)
+    & "$env:WINDIR\System32\tar.exe" -xf $archive -C $unpacked
+    if ($LASTEXITCODE) { throw 'The font archive could not be unpacked.' }
+    $gdi = Add-Type -Name Gdi -Namespace Fonts -PassThru -MemberDefinition '[DllImport("gdi32.dll", CharSet = CharSet.Unicode)] public static extern int AddFontResource(string path);'
+    $registry = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+    if (-not (Test-Path $registry)) { [void](New-Item $registry) }
+    foreach ($font in Get-ChildItem $unpacked -Filter 'JetBrainsMonoNerdFont-*.ttf') {
+        Copy-Item $font.FullName $fonts -Force
+        Set-ItemProperty $registry "$($font.BaseName) (TrueType)" "$fonts\$($font.Name)"
+        [void]$gdi::AddFontResource("$fonts\$($font.Name)")
+    }
+    Remove-Item $archive, $unpacked -Recurse
+}
+
+# Windows Terminal: focus mode (no tabs, no title bar) and the font.
 $terminal = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
 if (Test-Path $terminal) {
     $old = [IO.File]::ReadAllText($terminal)
@@ -89,9 +114,14 @@ if (Test-Path $terminal) {
     } else {
         $new = ([regex]'\{').Replace($old, "{`n    `"launchMode`": `"focus`",", 1)
     }
+    if ($new -notmatch '"font"\s*:') {
+        $font = '"font": { "face": "JetBrainsMono Nerd Font", "size": 9 }'
+        $new = $new -replace '("defaults"\s*:\s*\{)\s*\}', "`$1 $font }"
+        if ($new -notmatch '"font"\s*:') { $new = $new -replace '("defaults"\s*:\s*\{)', "`$1 $font," }
+    }
     if ($new -ne $old) { [IO.File]::WriteAllText($terminal, $new) }
 } else {
-    Write-Host 'Open Windows Terminal once, then run this again to set its focus mode.'
+    Write-Host 'Open Windows Terminal once, then run this again to set it up.'
 }
 
 Start-Process $link
