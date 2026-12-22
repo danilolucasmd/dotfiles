@@ -20,6 +20,46 @@ $shortcut.Save()
 # herdr reads its config from this repo too. Its state stays in %APPDATA%\herdr.
 [Environment]::SetEnvironmentVariable('HERDR_CONFIG_PATH', (Join-Path $PSScriptRoot 'herdr\config.toml'), 'User')
 
+# nvim: the tools its config runs, Neovim itself, and the config folder.
+function Add-UserPath($dir) {
+    $path = [Environment]::GetEnvironmentVariable('Path', 'User')
+    if (($path -split ';') -notcontains $dir) {
+        [Environment]::SetEnvironmentVariable('Path', $path.TrimEnd(';') + ";$dir", 'User')
+    }
+}
+$packages = 'BurntSushi.ripgrep.MSVC', 'sharkdp.fd', 'tree-sitter.tree-sitter-cli', 'MartinStorsjo.LLVM-MinGW.UCRT',
+    'OpenJS.NodeJS', 'LuaLS.lua-language-server', 'JohnnyMorganz.StyLua', 'mvdan.shfmt', 'BiomeJS.Biome'
+foreach ($id in $packages) {
+    if (-not (Test-Path "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\${id}_*")) {
+        winget install --id $id -e --source winget --scope user --silent --accept-package-agreements --accept-source-agreements
+    }
+}
+# The winget package is an installer that needs admin, so use the release zip.
+$nvimVersion = 'v0.13.0'
+$nvimHash = '9d740f043722c2c400d36d8ca3fd2e56b8b4438c2dc52e4070111a91194537b8'
+$programs = "$env:LOCALAPPDATA\Programs"
+if (-not (Test-Path "$programs\nvim-win64\bin\nvim.exe")) {
+    $zip = "$env:TEMP\nvim-win64.zip"
+    [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+    $ProgressPreference = 'SilentlyContinue'
+    Invoke-WebRequest "https://github.com/neovim/neovim/releases/download/$nvimVersion/nvim-win64.zip" -OutFile $zip -UseBasicParsing
+    if ((Get-FileHash $zip).Hash -ne $nvimHash) { throw 'The Neovim download does not match its hash.' }
+    Expand-Archive $zip $programs -Force
+    Remove-Item $zip
+}
+Add-UserPath "$programs\nvim-win64\bin"
+Add-UserPath "$env:APPDATA\npm"
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+if (-not (Test-Path "$env:APPDATA\npm\vtsls.cmd") -or -not (Test-Path "$env:APPDATA\npm\tailwindcss-language-server.cmd")) {
+    npm.cmd install -g --prefix "$env:APPDATA\npm" '@vtsls/language-server' '@tailwindcss/language-server'
+}
+$config = "$env:LOCALAPPDATA\nvim"
+if (-not (Test-Path $config)) {
+    [void](New-Item -ItemType Junction -Path $config -Target (Join-Path $PSScriptRoot 'nvim'))
+} elseif ((Get-Item $config).Target -ne (Join-Path $PSScriptRoot 'nvim')) {
+    Write-Host "$config already exists and was left alone. Move it away and run this again to use the one here."
+}
+
 # Taskbar: small, on the top edge, aligned left, no task view button.
 $explorer = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer'
 $taskbar = @{ TaskbarLocation = 1; TaskbarSize = 1; TaskbarAl = 0; ShowTaskViewButton = 0 }

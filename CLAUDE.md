@@ -12,6 +12,8 @@ Windows 11 branch: the `arch` branch's Hyprland keymaps, in AutoHotkey v2.
   needs a reload from the tray icon.
 - `herdr/config.toml` is ported from `git show arch:herdr/.config/herdr/config.toml`.
   Check it with `herdr config check`.
+- `nvim/` is ported from `git show arch:nvim/.config/nvim/...`. Read `nvim/AGENTS.md`
+  before changing it.
 - Check a change without running it:
   `AutoHotkey64.exe /ErrorStdOut /validate autohotkey\keymaps.ahk`
 - Nothing in this repo may run as admin except `enable-super-l.ps1`, by hand.

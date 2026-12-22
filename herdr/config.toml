@@ -15,13 +15,13 @@ show_agent_labels_on_pane_borders = false
 agent_panel_sort = "spaces"
 status_indicators = "dots"
 [keys]
-# Alt+hjkl moves pane focus, alongside herdr's own prefix+hjkl. On arch the Alt
-# chords go through navigate.sh so they cross nvim splits too; there is no nvim
-# here, so they are plain binds.
-focus_pane_left = ["prefix+h", "alt+h"]
-focus_pane_down = ["prefix+j", "alt+j"]
-focus_pane_up = ["prefix+k", "alt+k"]
-focus_pane_right = ["prefix+l", "alt+l"]
+# prefix+hjkl moves pane focus as herdr ships it. Alt+hjkl does too, but through
+# navigate.cmd (the [[keys.command]] binds below), which hands the chord to nvim
+# when nvim owns the pane so one chord crosses nvim splits and herdr panes alike.
+focus_pane_left = "prefix+h"
+focus_pane_down = "prefix+j"
+focus_pane_up = "prefix+k"
+focus_pane_right = "prefix+l"
 # In the prefix+w navigate surface, use j/k to move between workspaces (herdr's
 # default is the arrow keys). j/k default to pane up/down there, so move pane
 # up/down onto the freed arrow keys; h/l still move pane focus left/right.
@@ -58,3 +58,27 @@ resize_pane_left = "alt+comma"
 resize_pane_right = "alt+period"
 resize_pane_up = "alt+<"
 resize_pane_down = "alt+>"
+
+[[keys.command]]
+key = "alt+h"
+type = "shell"
+command = "%USERPROFILE%\\dotfiles\\herdr\\navigate.cmd left"
+description = "Focus pane left (through nvim splits)"
+
+[[keys.command]]
+key = "alt+j"
+type = "shell"
+command = "%USERPROFILE%\\dotfiles\\herdr\\navigate.cmd down"
+description = "Focus pane down (through nvim splits)"
+
+[[keys.command]]
+key = "alt+k"
+type = "shell"
+command = "%USERPROFILE%\\dotfiles\\herdr\\navigate.cmd up"
+description = "Focus pane up (through nvim splits)"
+
+[[keys.command]]
+key = "alt+l"
+type = "shell"
+command = "%USERPROFILE%\\dotfiles\\herdr\\navigate.cmd right"
+description = "Focus pane right (through nvim splits)"

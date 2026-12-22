@@ -1,6 +1,6 @@
 # dotfiles (windows)
 
-The keymaps, tiling and herdr config from the `arch` branch, on Windows 11 with
+The keymaps, tiling, herdr and nvim config from the `arch` branch, on Windows 11 with
 AutoHotkey v2.
 
 ## Install
@@ -91,7 +91,7 @@ this folder; its sessions and logs stay in `%APPDATA%\herdr`. After an edit, run
 
 | Key | Action |
 | --- | --- |
-| `alt+HJKL` | Focus pane in that direction |
+| `alt+HJKL` | Focus the nvim split or pane in that direction |
 | `alt+shift+HJKL` | Swap with the pane in that direction |
 | `alt+1..9` | Switch to tab |
 | `alt+F` | Zoom the pane |
@@ -102,6 +102,17 @@ this folder; its sessions and logs stay in `%APPDATA%\herdr`. After an edit, run
 
 The herdr desktop app does not read this file. Its keys are in
 `~/.config/herdr-app/keys.json`.
+
+## nvim
+
+`nvim/` is the `arch` config, with its own `README.md`. `install.ps1` links it to
+`%LOCALAPPDATA%\nvim` and installs Neovim, the language servers and formatters, and
+a C compiler for the tree-sitter parsers, all without admin. Neovim comes from its
+release zip, since the winget package needs admin: to update it, change the version
+and hash in `install.ps1` and delete `%LOCALAPPDATA%\Programs\nvim-win64`.
+
+The icons need a Nerd Font, which is not installed here yet. Smart App Control
+blocks `stylua.exe`, so Lua files are not formatted on save while it is on.
 
 ## Taskbar
 
@@ -122,9 +133,8 @@ them back for one window.
 - MangoHud, the lid switch and the brightness keys.
 - The kanata layer. It is only for the ThinkPad's own keyboard; the Lily58 does
   the same in its firmware.
-- herdr: crossing nvim splits with `alt+HJKL`, as there is no nvim here, and the
-  `herdr-clone-layout` and `herdr-terminal` plugins (so no ``ctrl+` ``), which are
-  `sh` scripts that only declare Linux and macOS.
+- The `herdr-clone-layout` and `herdr-terminal` herdr plugins (so no ``ctrl+` ``),
+  which are `sh` scripts that only declare Linux and macOS.
 
 ## Limits
 
