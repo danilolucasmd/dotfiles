@@ -24,6 +24,16 @@ if [ "$1" = "--ask" ]; then
 	exit 0
 fi
 
+# --ask-stop: the call that was being recorded has let go of the microphone.
+# The same re-check as above, the other way round: the recording may have been
+# stopped by hand while the question sat there, and a toggle would start one.
+if [ "$1" = "--ask-stop" ]; then
+	answer=$(notify-send -w -c recording-prompt -a "Audio Recorder" -A stop="Stop" \
+		"Call ended" "Nothing is using the microphone any more. Stop the recording?")
+	[ "$answer" = stop ] && recording && exec "$0"
+	exit 0
+fi
+
 if recording; then
 	# SIGINT, not TERM: ffmpeg treats it as "finish up", flushing the encoder
 	# and writing the last frames, so the tail of the meeting is not lost.

@@ -103,10 +103,31 @@ Singleton {
 
 	property bool asked: false
 	onInCallChanged: {
-		if (inCall)
+		if (inCall) {
 			callSettle.restart();
-		else
+			callEnd.stop();
+		} else {
 			asked = false;
+			if (running)
+				callEnd.restart();
+		}
+	}
+
+	// The other end of a call: every capture closed while a recording runs,
+	// and still closed ten seconds later, offers to stop it. Ten seconds is
+	// for apps that drop the mic for a moment (a device switch, a reconnect);
+	// one that releases it on mute will still ask mid-call, which is harmless
+	// since it only asks. Any recording counts, not only one started from the
+	// call prompt: a recording that outlives the call is the same mistake
+	// however it was started.
+	Timer {
+		id: callEnd
+
+		interval: 10000
+		onTriggered: {
+			if (!root.inCall && root.running)
+				Quickshell.execDetached([`${Paths.home}/.config/scripts/audio-record.sh`, "--ask-stop"]);
+		}
 	}
 
 	Timer {
