@@ -52,7 +52,12 @@ SetFrame(hwnd, x, y, w, h) {
 ; double, so the window straight ahead wins over a closer diagonal one, and a
 ; window mostly off to the side is not in that direction at all.
 Neighbour(hwnd, dir) {
-    from := Frame(hwnd)
+    ; A maximized tile looks around from its own place, not from the middle.
+    if Tiler.leaves.Has(hwnd) {
+        leaf := Tiler.leaves[hwnd]
+        from := {cx: leaf.x + leaf.w / 2, cy: leaf.y + leaf.h / 2}
+    } else
+        from := Frame(hwnd)
     best := 0, bestScore := 0
     for other in AppWindows() {
         if other = hwnd
@@ -87,6 +92,12 @@ SwapDirection(dir) {
         return
     if WinGetMinMax(hwnd) = 1 || WinGetMinMax(other) = 1
         return
+    if Tiler.leaves.Has(hwnd) || Tiler.leaves.Has(other) {
+        ; A floating window has no tile to trade.
+        if Tiler.leaves.Has(hwnd) && Tiler.leaves.Has(other)
+            Tiler.Swap(hwnd, other)
+        return
+    }
     a := Frame(hwnd), b := Frame(other)
     SetFrame(hwnd, b.x, b.y, b.w, b.h)
     SetFrame(other, a.x, a.y, a.w, a.h)
@@ -97,13 +108,35 @@ CloseWindow() {
         WinClose(hwnd)
 }
 
+; Fills the workspace but keeps the gaps, like Hyprland, so this is not the
+; maximize of Windows. A window in that state goes back to normal first.
 ToggleMaximize() {
+    static saved := Map()
     if !(hwnd := ActiveWindow())
         return
-    if WinGetMinMax(hwnd) = 1
+    if WinGetMinMax(hwnd) = 1 {
         WinRestore(hwnd)
-    else
-        WinMaximize(hwnd)
+        Tiler.Soon()
+        return
+    }
+    if Tiler.leaves.Has(hwnd) {
+        tree := Tiler.leaves[hwnd].tree
+        tree.full := tree.full = hwnd ? 0 : hwnd
+        Tiler.Layout()
+        return
+    }
+    if !(WinGetStyle(hwnd) & 0x40000)   ; not resizable
+        return
+    MonitorGetWorkArea(MonitorOf(hwnd), &l, &t, &r, &b)
+    g := Tiler.Gap, f := Frame(hwnd)
+    filled := f.x = l + g && f.y = t + g && f.w = r - l - 2 * g && f.h = b - t - 2 * g
+    if filled && saved.Has(hwnd) {
+        old := saved.Delete(hwnd)
+        SetFrame(hwnd, old.x, old.y, old.w, old.h)
+    } else if !filled {
+        saved[hwnd] := f
+        SetFrame(hwnd, l + g, t + g, r - l - 2 * g, b - t - 2 * g)
+    }
 }
 
 ; Index of the monitor holding the middle of a window.
@@ -147,12 +180,16 @@ ToggleFullscreen() {
     WinMove(l, t, r - l, b - t, hwnd)
 }
 
-; Windows are not tiled here, so growing has to stay on screen by itself: a
-; window resting against the right or bottom edge changes size from its other
+; A tiled window moves its split. A floating one has to stay on screen by
+; itself: resting against the right or bottom edge, it changes size from its other
 ; side.
 ResizeWindow(dw, dh) {
     if !(hwnd := ActiveWindow()) || WinGetMinMax(hwnd) = 1
         return
+    if Tiler.leaves.Has(hwnd) {
+        Tiler.Resize(hwnd, dw, dh)
+        return
+    }
     f := Frame(hwnd)
     MonitorGetWorkArea(MonitorOf(hwnd), &l, &t, &r, &b)
     w := Min(Max(f.w + dw, 200), r - l)
@@ -177,6 +214,7 @@ GrabWindow(&mx, &my) {
 DragMove() {
     if !(hwnd := GrabWindow(&sx, &sy))
         return
+    Tiler.held := hwnd
     if WinGetMinMax(hwnd) = 1 {
         ; A maximized window shrinks under the pointer, keeping it over the
         ; same relative spot.
@@ -190,9 +228,10 @@ DragMove() {
         MouseGetPos(&mx, &my)
         try WinMove(x + mx - sx, y + my - sy, , , hwnd)
         catch
-            return
+            break
         Sleep(8)
     }
+    Tiler.Dropped(hwnd)
 }
 
 ; Resizes from the corner nearest the pointer, like Hyprland.
@@ -200,6 +239,7 @@ DragResize() {
     if !(hwnd := GrabWindow(&sx, &sy)) || WinGetMinMax(hwnd) = 1
         return
     WinGetPos(&x, &y, &w, &h, hwnd)
+    Tiler.held := hwnd
     left := sx < x + w / 2, top := sy < y + h / 2
     while GetKeyState("RButton", "P") {
         MouseGetPos(&mx, &my)
@@ -207,7 +247,8 @@ DragResize() {
         nh := Max(h + (top ? sy - my : my - sy), 150)
         try WinMove(left ? x + w - nw : x, top ? y + h - nh : y, nw, nh, hwnd)
         catch
-            return
+            break
         Sleep(8)
     }
+    Tiler.Dropped(hwnd)
 }

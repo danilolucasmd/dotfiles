@@ -1,6 +1,6 @@
 # dotfiles (windows)
 
-The keymaps from the `arch` branch, on Windows 11 with AutoHotkey v2.
+The keymaps and tiling from the `arch` branch, on Windows 11 with AutoHotkey v2.
 
 ## Install
 
@@ -50,7 +50,9 @@ reverse it. Until it is run, `super+L` locks the screen as usual.
 | `super+shift+1..0` | Move window to that workspace and follow it |
 | `super+<` / `super+>` | Shrink / grow width, height with shift |
 | `super+drag` | Move with the left button, resize with the right |
-| `super+F` / `super+shift+F` | Maximize / fullscreen |
+| `super+/` | Toggle split direction |
+| `super+shift+ctrl+F` | Toggle floating |
+| `super+F` / `super+shift+F` | Maximize, keeping the gaps / fullscreen |
 | `alt+Tab` | Cycle windows (built in) |
 | `super+S` | Screenshot a region or window |
 | `super+ctrl+S` | The same: the Snipping Tool always copies, and saves if its auto-save is on |
@@ -65,18 +67,32 @@ reverse it. Until it is run, `super+L` locks the screen as usual.
 
 Workspaces are Windows virtual desktops, created the first time they are used.
 
-## Not ported
+## Tiling
 
+Windows tile by themselves, like Hyprland's dwindle layout. A new window splits
+the focused one: side by side if it is wider than tall, stacked otherwise.
+Closing, minimizing or floating a window gives its space back. Each workspace
+and monitor has its own layout.
+
+Dropping a window on another splits that one, on the side of the pointer.
+Dragging an edge moves the split.
+
+Dialogs, fixed-size windows, always-on-top windows and programs running as admin
+float. To always float a program, add it to `FloatingApps` at the top of
+`autohotkey/lib/tiling.ahk`, where the gap size is too.
+
+## Not ported
 - Panels with no Windows counterpart: agent usage, reminders, calendar, weather,
   battery, now playing, bar extras.
-- `super+/` (split direction) and `super+shift+ctrl+F` (floating): Windows does
-  not tile, so there is nothing to toggle.
 - MangoHud, the lid switch and the brightness keys.
 - The kanata layer. It is only for the ThinkPad's own keyboard; the Lily58 does
   the same in its firmware.
 
 ## Limits
 
+- Some programs refuse to get smaller than a certain size and overlap their
+  neighbour when their tile is smaller than that.
+- The layout is not saved: reloading the keymaps tiles the open windows afresh.
 - The keymaps do nothing while a program running as admin has focus, Task
   Manager included. Windows blocks that for programs that are not admin.
 - Workspaces use interfaces Microsoft does not document, so a Windows update can

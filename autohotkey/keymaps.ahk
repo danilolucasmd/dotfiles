@@ -14,6 +14,7 @@ DllCall("SetThreadDpiAwarenessContext", "ptr", -4, "ptr")
 
 #Include lib\windows.ahk
 #Include lib\desktops.ahk
+#Include lib\tiling.ahk
 #Include lib\audio.ahk
 #Include lib\capture.ahk
 
@@ -75,6 +76,9 @@ Bind("#RButton", "Super+Right drag", "Resize window with mouse", DragResize)
 Bind("#f", "Super+F", "Maximize window", ToggleMaximize)
 Bind("#+f", "Super+Shift+F", "Fullscreen window", ToggleFullscreen)
 
+Bind("#sc035", "Super+/", "Toggle split direction", ToggleSplit)
+Bind("#^+f", "Super+Ctrl+Shift+F", "Toggle floating", ToggleFloating)
+
 ; Screenshots and recording, through the Snipping Tool. Super+Shift+T (copy
 ; text from a region) is already the same key on Windows 11.
 Bind("#s", "Super+S", "Screenshot region or window", () => Send("#+s"))
@@ -95,6 +99,8 @@ for mods, name in Map("", "", "^", "Ctrl+", "+", "Shift+", "^+", "Ctrl+Shift+") 
 }
 ; The knob click toggles the mic, not the output.
 Bind("Volume_Mute", "Mute", "Toggle microphone mute", ToggleMic)
+
+Tiler.Start()
 
 OnePassword() {
     exe := EnvGet("LOCALAPPDATA") "\1Password\app\8\1Password.exe"
