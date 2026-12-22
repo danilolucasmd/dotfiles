@@ -48,7 +48,26 @@ Singleton {
 		history = new Array(historyLength).fill(0);
 	}
 
+	// The recorder panel (super+U, the launcher, a click on the bar wave).
+	// Enter there is the start and the stop, so the panel is the one place to
+	// both check the input is live and act on it.
+	property bool panelOpen: false
+
 	function toggle(): void {
+		panelOpen = !panelOpen;
+	}
+
+	function close(): void {
+		panelOpen = false;
+	}
+
+	// Metering whenever there is someone to look at it: while recording, and
+	// while the panel is up, so the graph doubles as a mic check before a
+	// recording starts. The meters' own capture streams are stream.monitor,
+	// which the call detection below leaves out.
+	readonly property bool metering: running || panelOpen
+
+	function toggleRecording(): void {
 		if (running)
 			stopping = true;
 		Quickshell.execDetached([`${Paths.home}/.config/scripts/audio-record.sh`]);
@@ -126,14 +145,14 @@ Singleton {
 		id: sinkPeak
 
 		node: Pipewire.defaultAudioSink
-		enabled: root.running
+		enabled: root.metering
 	}
 
 	PwNodePeakMonitor {
 		id: sourcePeak
 
 		node: Pipewire.defaultAudioSource
-		enabled: root.running
+		enabled: root.metering
 	}
 
 	// PipeWire reports peaks cube-root scaled, the same curve as its volume
@@ -149,7 +168,7 @@ Singleton {
 
 	Timer {
 		interval: 50
-		running: root.running
+		running: root.metering
 		repeat: true
 		onTriggered: {
 			const h = root.history.slice(1);

@@ -48,6 +48,7 @@ ShellRoot {
 	PerformancePanel {}
 	BatteryPanel {}
 	DisplayPanel {}
+	AudioRecorderPanel {}
 
 	// Neither is a panel: both show themselves rather than being opened, and
 	// neither may take the keyboard.
@@ -321,14 +322,17 @@ ShellRoot {
 		}
 	}
 
-	// The audio recorder, for its launcher entry: a desktop file's Exec cannot
-	// expand $HOME to reach the script, and this way the bar's stop state
-	// updates at once too. super+U runs the script directly, so a recording
-	// can still be started and stopped with the shell down.
+	// The audio recorder panel, for super+U and the launcher entry. `record`
+	// skips the panel and toggles the recording outright, for a bind or script
+	// that wants the old one-key behaviour.
 	IpcHandler {
 		target: "audioRecorder"
 
 		function toggle(): void {
 			AudioRecorderState.toggle();
+		}
+
+		function record(): void {
+			AudioRecorderState.toggleRecording();
 		}	}
 }

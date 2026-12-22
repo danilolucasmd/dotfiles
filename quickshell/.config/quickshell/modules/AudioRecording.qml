@@ -9,7 +9,7 @@ import qs.components
 // hover of the centre while audio is recording.
 //
 // Hovering the centre of the bar shows it while idle as well, as a dimmed
-// still wave that starts a recording on click, the same as super+U.
+// still wave. Clicking it either way opens the recorder panel, as super+U does.
 //
 // Hovering the live wave opens a card instead of a tooltip: the last six
 // seconds as a graph, the elapsed time, and a stop button. The stop lives there
@@ -24,12 +24,10 @@ BarItem {
 
 	leftMargin: afterIndicator ? 8 : 0
 	active: audioNow || revealed
-	tooltip: audioNow ? "" : "Click to record computer audio and microphone"
+	tooltip: audioNow ? "" : "Audio recorder"
+	highlighted: AudioRecorderState.panelOpen
 
-	onClicked: {
-		if (!audioNow)
-			AudioRecorderState.toggle();
-	}
+	onClicked: AudioRecorderState.toggle()
 
 	AudioWave {
 		color: root.audioNow ? Theme.red : Theme.dim
@@ -57,7 +55,7 @@ BarItem {
 		anchor.gravity: Edges.Bottom
 		anchor.adjustment: PopupAdjustment.SlideX
 
-		visible: root.audioNow && !AudioRecorderState.stopping && (root.hot || grace.running)
+		visible: root.audioNow && !AudioRecorderState.stopping && !AudioRecorderState.panelOpen && (root.hot || grace.running)
 		color: "transparent"
 		implicitWidth: card.width
 		implicitHeight: card.height
@@ -161,7 +159,7 @@ BarItem {
 						anchors.fill: parent
 						hoverEnabled: true
 						cursorShape: Qt.PointingHandCursor
-						onClicked: AudioRecorderState.toggle()
+						onClicked: AudioRecorderState.toggleRecording()
 					}
 				}
 			}

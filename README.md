@@ -374,12 +374,13 @@ The centre group is the weather and the clock, with four more things anchored
 to its edges rather than laid out in it: the reminder alarm clock and then the
 night light glyph on the left, the keep-awake mug, the recording dot, the
 red muted-mic glyph and the audio recorder's wave on the right. The dot is the
-screen recorder and the three-bar wave the audio recorder (`super+U`, or "Audio
-recorder" in the launcher, which mixes what the computer plays with the
-microphone into a mono 64 kbps mp3 in `~/Music/Recordings`, for meetings bound
-for a transcriber; pressed again it stops and notifies with the path, like the
-screen recorder). Each has its own slot, so a centre hover reveals both while
-idle and clicking either starts it. The wave follows PipeWire's peak meters on
+screen recorder and the three-bar wave the audio recorder, which mixes what the
+computer plays with the microphone into a mono 64 kbps mp3 in
+`~/Music/Recordings`, for meetings bound for a transcriber. `super+U` (or the
+launcher, or a click on the wave) opens its panel, where a live input graph
+doubles as a mic check and Enter starts or stops the recording and closes the
+panel; stopping notifies with the path, like the screen recorder. Each has its
+own slot, so a centre hover reveals both while idle. The wave follows PipeWire's peak meters on
 the default output and input, and hovering it while live opens a card with the
 last six seconds as a waveform, the elapsed time and a stop button. When an app
 starts capturing the microphone and keeps it for three seconds, which is what
