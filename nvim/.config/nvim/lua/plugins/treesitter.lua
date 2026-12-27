@@ -4,6 +4,7 @@
 -- pointing at nothing.
 require("nvim-treesitter").install({
   "bash",
+  "c_sharp",
   "css",
   "diff",
   "html",

@@ -6,7 +6,7 @@
 -- resolving docs, additional edits).
 vim.lsp.config("*", { capabilities = require("blink.cmp").get_lsp_capabilities() })
 
-vim.lsp.enable({ "biome", "lua_ls", "tailwindcss", "vtsls" })
+vim.lsp.enable({ "biome", "csharp_ls", "lua_ls", "tailwindcss", "vtsls" })
 
 local icons = require("config.icons").diagnostics
 vim.diagnostic.config({
