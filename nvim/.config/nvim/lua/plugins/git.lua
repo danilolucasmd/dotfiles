@@ -77,28 +77,37 @@ Snacks.toggle({
   end,
 }):map("<leader>gV")
 
--- The explorer narrowed to the files git reports as changed; see
--- util/changed_files.lua. Opens the explorer if none is open.
+-- <leader>gm and <leader>gM are two views of the same review mode, so they
+-- exclude each other: <leader>gm narrows the explorer to the uncommitted
+-- changes, <leader>gM to everything since the merge-base with a picked branch
+-- (util/branch_diff.lua). Turning one on turns the other off. Both share changed_files' filter flag; the branch diff is what
+-- tells them apart, which is why <leader>gm reads as off while it is on.
 local changed_files = require("util.changed_files")
+local branch_diff = require("util.branch_diff")
+
 Snacks.toggle({
   name = "Changed Files Only",
-  get = changed_files.enabled,
-  set = changed_files.set,
-}):map("<leader>gm")
-
--- The whole branch against the merge-base with main, as if all of it were
--- unstaged; see util/branch_diff.lua. It turns the changed-files filter on
--- with it, and leaves it on when switched off. branch_diff notifies with the
--- branch it compares against, so the toggle's own notice is off.
-local branch_diff = require("util.branch_diff")
-Snacks.toggle({
-  name = "Branch Diff",
-  notify = false,
-  get = branch_diff.enabled,
+  get = function()
+    return changed_files.enabled() and not branch_diff.enabled()
+  end,
   set = function(state)
-    branch_diff.set(state)
-    if state and branch_diff.enabled() and not changed_files.enabled() then
-      changed_files.set(true)
+    if branch_diff.enabled() then
+      branch_diff.set(false)
+    end
+    if changed_files.enabled() ~= state then
+      changed_files.set(state)
     end
   end,
-}):map("<leader>gM")
+}):map("<leader>gm")
+
+-- Not a toggle: every press opens the picker, so a running branch diff can be
+-- pointed at another branch without switching it off first. Nothing changes
+-- until a branch is confirmed, so cancelling leaves the current mode as it
+-- was. <leader>gm is the way out, back to the uncommitted changes.
+vim.keymap.set("n", "<leader>gM", function()
+  branch_diff.pick(function()
+    if not changed_files.enabled() then
+      changed_files.set(true)
+    end
+  end)
+end, { desc = "Branch Diff against..." })

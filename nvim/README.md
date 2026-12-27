@@ -112,7 +112,7 @@ gy                         -> goto type definition
 <leader>gV                 -> toggle side-by-side diff
 <leader>gc                 -> toggle changes only
 <leader>gm                 -> toggle changed files only (explorer)
-<leader>gM                 -> toggle branch diff against main
+<leader>gM                 -> branch diff against a picked branch (stack parent first)
 
 # Claude
 <leader>ab                 -> add current buffer to Claude
@@ -177,13 +177,17 @@ Snacks caches the explorer's git status for 15 minutes and only watches while an
 
 Esc does nothing in the explorer.
 
-### `<leader>gM` (branch diff against main)
+### `<leader>gM` (branch diff against a branch)
 
-Reviews the whole branch the way `<leader>gm` reviews uncommitted work: everything is compared against the merge-base with the default branch, so the branch's commits read as if they were all still unstaged. The default branch comes from `origin/HEAD` (so `origin/omarchy` in this repo), falling back to `origin/main`, `origin/master`, `main` or `master`. The merge-base rather than the branch tip, so whatever landed on main since the branch was cut does not show up reversed.
+Reviews the whole branch the way `<leader>gm` reviews uncommitted work: everything is compared against the merge-base with a branch picked from a list, so the branch's commits read as if they were all still unstaged. The merge-base rather than the branch tip, so whatever landed on that branch since this one was cut does not show up reversed.
+
+The picker lists local and remote branches with the detected stack parent first and the default branch second, so Enter on an empty query takes the parent, and cancelling it changes nothing. The parent is the local branch, among those that do not already contain HEAD, whose merge-base leaves the fewest of HEAD's commits, with ties going to the branch with the fewest commits of its own past that point. It is a guess: any older branch that HEAD still contains (a finished worktree branch, say) can win over the real parent, which is why it is a default rather than automatic. The default branch comes from `origin/HEAD` (so `origin/omarchy` in this repo), falling back to `origin/main`, `origin/master`, `main` or `master`.
+
+`<leader>gM` is not a toggle: every press opens the picker, so a branch diff that is already on can be pointed at another branch. `<leader>gm` and `<leader>gM` are two views of one review mode and exclude each other: either one switches the other off, so `<leader>gm` is how to leave the branch diff, and pressing it again clears the filter.
 
 `util/branch_diff.lua` moves gitsigns onto that commit with `change_base(rev, true)`, for every buffer and the ones opened later. The signs, `<leader>gv`, `<leader>gV`, `<leader>gc` and the statusline counts all follow, and since gitsigns computes no staged hunks against a commit, everything shows as one set of changes.
 
-In the explorer, `util/diffstat.lua` diffs against the merge-base too (`git diff <rev> --numstat` and `--name-status`, plus untracked files), and its statuses replace the tree's own, which come from `git status` and know nothing of the branch's commits. A folder counts as changed when a changed path is under it, and the folders on the way to every changed file are opened. The title shows `Explorer vs <branch>` with the totals. Turning it on also turns `<leader>gm` on; turning it off leaves `<leader>gm` as it is.
+In the explorer, `util/diffstat.lua` diffs against the merge-base too (`git diff <rev> --numstat` and `--name-status`, plus untracked files), and its statuses replace the tree's own, which come from `git status` and know nothing of the branch's commits. A folder counts as changed when a changed path is under it, and the folders on the way to every changed file are opened. The title shows `Explorer vs <branch>` with the totals; it shares `<leader>gm`'s filter, which is why only the changed files are listed.
 
 ### `<leader>gv` (inline diff)
 
