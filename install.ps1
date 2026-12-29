@@ -81,6 +81,12 @@ if ($rects -and $rects[12] -ne 1) {
     Set-ItemProperty "$explorer\StuckRects3" Settings $rects -Type Binary
     $changed = $true
 }
+# While an admin window has focus the keymaps get no keys, and the built-in
+# Win+number would open a taskbar app on some other workspace.
+if ((Get-ItemProperty "$explorer\Advanced").DisabledHotkeys -ne '1234567890') {
+    Set-ItemProperty "$explorer\Advanced" DisabledHotkeys '1234567890' -Type String
+    $changed = $true
+}
 # Windows starts Explorer again by itself.
 if ($changed) { Stop-Process -Name explorer -Force }
 

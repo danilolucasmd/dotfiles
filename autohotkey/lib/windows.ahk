@@ -32,6 +32,21 @@ AppWindows() {
     return found
 }
 
+; Whether a window's program runs as admin, which hides the keyboard from the
+; keymaps while it has focus. Being refused an answer means it does.
+IsElevated(hwnd) {
+    process := DllCall("OpenProcess", "uint", 0x1000, "int", false, "uint", WinGetPID(hwnd), "ptr")
+    if !process
+        return true
+    opened := DllCall("advapi32\OpenProcessToken", "ptr", process, "uint", 0x8, "ptr*", &token := 0)
+    DllCall("CloseHandle", "ptr", process)
+    if !opened
+        return true
+    DllCall("advapi32\GetTokenInformation", "ptr", token, "int", 20, "uint*", &elevated := 0, "uint", 4, "uint*", 0)
+    DllCall("CloseHandle", "ptr", token)
+    return elevated != 0
+}
+
 ; The visible frame. WinGetPos includes invisible resize borders, which would
 ; leave gaps when two windows trade places.
 Frame(hwnd) {

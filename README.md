@@ -149,5 +149,8 @@ them back for one window.
 - The layout is not saved: reloading the keymaps tiles the open windows afresh.
 - The keymaps do nothing while a program running as admin has focus, Task
   Manager included. Windows blocks that for programs that are not admin.
+  Switching workspace never focuses such a window: click it to use it, and click
+  another window or the taskbar to get the keys back. `install.ps1` turns off the
+  built-in `super+number`, which would otherwise open taskbar apps meanwhile.
 - Workspaces use interfaces Microsoft does not document, so a Windows update can
   break them. `autohotkey/lib/desktops.ahk` says where to get the new ids.

@@ -106,12 +106,18 @@ FocusLanding() {
         return
     try {
         for other in AppWindows() {
-            if Desktops.Holds(landing.desktop, other) {
+            ; Focus on an admin window would cut the keymaps off.
+            if Desktops.Holds(landing.desktop, other) && !IsElevated(other) {
                 Desktops.landing := 0
                 WinActivate(other)
                 return
             }
         }
+    }
+    ; Windows sometimes focuses the last window used there by itself.
+    try {
+        if (active := ActiveWindow()) && IsElevated(active)
+            WinActivate("ahk_class Shell_TrayWnd")
     }
     if Desktops.landing && --landing.tries
         SetTimer(FocusLanding, -20)
