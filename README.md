@@ -117,8 +117,9 @@ it is on.
 
 ## Taskbar
 
-`install.ps1` makes the taskbar small, puts it on the top edge, aligns it left
-and hides the task view button, then restarts Explorer if any of that changed.
+`install.ps1` makes the taskbar small, puts it on the top edge, aligns it left,
+hides the task view button and shows the open windows of every workspace, then
+restarts Explorer if any of that changed.
 Moving it needs a Windows 11 build that has the setting. Hide the widgets button
 by hand in Settings: Windows blocks scripts from changing it.
 

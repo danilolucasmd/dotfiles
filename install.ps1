@@ -64,9 +64,9 @@ if (-not (Test-Path $config)) {
     Write-Host "$config already exists and was left alone. Move it away and run this again to use the one here."
 }
 
-# Taskbar: small, on the top edge, aligned left, no task view button.
+# Taskbar: small, on the top edge, aligned left, no task view button, windows from every desktop.
 $explorer = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer'
-$taskbar = @{ TaskbarLocation = 1; TaskbarSize = 1; TaskbarAl = 0; ShowTaskViewButton = 0 }
+$taskbar = @{ TaskbarLocation = 1; TaskbarSize = 1; TaskbarAl = 0; ShowTaskViewButton = 0; VirtualDesktopTaskbarFilter = 0 }
 $changed = $false
 foreach ($name in $taskbar.Keys) {
     if ((Get-ItemProperty "$explorer\Advanced").$name -ne $taskbar[$name]) {
