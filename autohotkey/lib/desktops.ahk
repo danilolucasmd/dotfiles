@@ -9,6 +9,7 @@
 
 class Desktops {
     static manager := 0, views := 0, public := 0
+    static landing := 0     ; the desktop still waiting for focus, and tries left
 
     static Connect() {
         shell := ComObject("{C2F03A33-21F5-47FA-B4BB-156362A2F239}", "{6D5140C1-7436-11CE-8034-00AA006009FA}")
@@ -78,6 +79,10 @@ MoveToWorkspace(index) {
 }
 
 ShowWorkspace(index, hwnd) {
+    ; Quick presses run in order, and each drops the focus the last one was due:
+    ; focusing a window on the old workspace would switch back to it.
+    Critical
+    Desktops.landing := 0
     desktop := Desktops.Get(index)
     if hwnd
         Desktops.MoveWindow(hwnd, desktop)
@@ -89,14 +94,27 @@ ShowWorkspace(index, hwnd) {
         WinActivate(hwnd)
         return
     }
-    ; Focus the topmost window over there, once it has been uncloaked.
-    loop 10 {
+    Desktops.landing := {desktop: desktop, tries: 10}
+    SetTimer(FocusLanding, -1)
+}
+
+; Focus the topmost window over there, once it has been uncloaked. On a timer,
+; since AutoHotkey ignores a key whose last press is still running.
+FocusLanding() {
+    Critical
+    if !(landing := Desktops.landing)
+        return
+    try {
         for other in AppWindows() {
-            if Desktops.Holds(desktop, other) {
+            if Desktops.Holds(landing.desktop, other) {
+                Desktops.landing := 0
                 WinActivate(other)
                 return
             }
         }
-        Sleep(20)
     }
+    if Desktops.landing && --landing.tries
+        SetTimer(FocusLanding, -20)
+    else
+        Desktops.landing := 0
 }
